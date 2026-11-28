@@ -37,17 +37,15 @@ module.exports = {
   version: "0.0.0",
   // 插件更新地址
   srcUrl: "https://example.catcat.work/xxx.js",
-  // 主键
-  primaryKey: ["id", "aid", "bid"],
-  // 缓存策略
-  cacheControl: "no-cache",
+  // 支持的搜索类型
+  supportedSearchType: ["music", "album", "artist", "playlist"],
   // 提示文案
   hints: {
     importMusicItem: [
       "1. 导入单曲时注意，输入的 URL 应该符合 xxx 格式",
       "2. 导入单曲的第二条注意事项",
     ],
-    importMusicSheet: [
+    importPlaylist: [
       "1. 导入歌单时注意，输入的 URL 应该符合 xxx 格式",
       "2. 导入歌单的第二条注意事项",
     ],
@@ -73,7 +71,7 @@ module.exports = {
     // ...
   },
   // 获取歌单详情
-  async getMusicSheetInfo(sheetItem, page) {
+  async getPlaylistInfo(playlistItem, page) {
     // ...
   },
   // 获取作者作品
@@ -85,7 +83,7 @@ module.exports = {
     // ...
   },
   // 导入歌单
-  async importMusicSheet(urlLike) {
+  async importPlaylist(urlLike) {
     // ...
   },
   // 获取榜单列表
@@ -97,15 +95,15 @@ module.exports = {
     // ...
   },
   // 获取推荐歌单 tag
-  async getRecommendSheetTags() {
+  async getRecommendPlaylistTags() {
     // ...
   },
   // 获取某个 tag 下的所有歌单
-  async getRecommendSheetsByTag(tag, page) {
+  async getRecommendPlaylistsByTag(tag, page) {
     // ...
   },
   // 获取某个音乐的评论
-  async getMusicComments(musicItem) {
+  async getMusicComments(musicItem, page) {
     // ...
   }
 };
@@ -119,7 +117,7 @@ module.exports = {
 
 ### 插件名称 (platform)
 
-任意合法的字符串即可。如果插件名为“本地”，则此插件会失效。
+任意合法的字符串即可。插件名是插件的唯一标识，同名的插件会被认为是同一个插件。插件名不能为“本地”，否则无法安装。
 ::: details 🌰 举个例子：
 
 ```javascript
@@ -154,7 +152,7 @@ module.exports = {
 
 插件版本号，可省略，默认值：`"0.0.0"` 版本。
 
-需要遵循 [samver 格式](https://samver.org/)，如果在 APP 内更新插件，会依靠此字段判断插件版本号，并决定是否更新插件。
+需要遵循 [semver 格式](https://semver.org/lang/zh-CN/)，如果在 APP 内安装或更新插件，会依靠此字段判断插件版本号，并决定是否安装或更新插件。
 
 ::: details 🌰 举个例子：
 
@@ -173,7 +171,7 @@ module.exports = {
 
 建议忽略此字段。兼容 app 版本号，默认值：`">0.0.0"`，即所有版本都可以使用。同样需要遵循 semver 格式。
 
-如果当前 app 版本不满足此处声明的版本号约束，则在 app 内无法使用此插件，并会有红色提示。
+如果当前安卓版 app 的版本不满足此处声明的版本号约束，则无法安装此插件（可以在设置中打开【忽略插件的应用版本要求】跳过这项检查）。桌面版会忽略此字段。
 
 ::: details 🌰 举个例子：
 
@@ -195,7 +193,12 @@ module.exports = {
 ::: tip
 如果存在此字段，软件内插件页就会出现 **更新插件** 按钮。
 
-点击【更新插件】按钮后，会获取 `srcUrl` 字段指向的文件，并取其 `version` 字段与已安装的插件版本做对比。如果远程地址插件的版本 `>=` 本地插件的版本，则会下载远程的插件，并自动覆盖本地插件版本。
+点击【更新插件】按钮后，会获取 `srcUrl` 字段指向的文件，并取其 `version` 字段与已安装的插件版本做对比：
+
+- 安卓版：如果远程插件的内容有变化，且版本 `>=` 本地插件的版本，则会下载远程的插件，并自动覆盖本地插件；
+- 桌面版：只有远程插件的版本 `>` 本地插件的版本时才会更新，因此每次发布新版本时记得提高版本号。
+
+另外，安卓版通过链接安装插件时，会优先把安装用的链接作为插件的更新地址。
 :::
 
 ::: details 🌰 举个例子：
@@ -212,7 +215,9 @@ module.exports = {
 
 :::
 
-### 主键 (primaryKey) <Badge type="tip" text="可选" />
+### 主键 (primaryKey) <Badge type="danger" text="已废弃" /> <Badge type="tip" text="可选" />
+
+建议忽略此字段，新版本 app 已不再使用。
 
 主键，通常是插件方法中必须的参数，取值为字符串数组，可省略，默认为 `["id"]`。
 
@@ -244,46 +249,15 @@ module.exports = {
 
 :::
 
-### 缓存策略 (cacheControl) <Badge type="tip" text="可选" /><Badge type="tip" text="安卓版" />
+### 缓存策略 (cacheControl) <Badge type="danger" text="已废弃" /> <Badge type="tip" text="可选" />
 
-插件的缓存策略，取值为 `no-cache` 、 `no-store`、或 `cache`。可选，如果不填默认值为 `no-cache`。
+建议忽略此字段，改为在 [获取音源](#获取音源-getmediasource) 函数的返回值中通过 `maxAge` 字段指定音源 URL 的有效期。
 
-主要用于 getMediaSource 方法返回的结果（注意不是音乐文件本身的缓存，是插件结果的缓存），如某个音乐资源的音源 URL 等。
+插件的缓存策略，取值为 `no-cache` 、 `no-store`、或 `cache`，主要用于 getMediaSource 方法返回的结果（注意不是音乐文件本身的缓存，是插件结果的缓存）。为了兼容旧插件，安卓版仍会按如下规则处理此字段，桌面版会忽略此字段：
 
-#### `cache`
-
-播放音乐媒体时，获取某个媒体的音源 URL 后会缓存至本地；下次播放同个媒体时会返回缓存的音源 URL。（此时如果有本地音乐缓存，会直接命中音乐文件的缓存）；
-
-#### `no-cache`
-
-播放音乐媒体时，获取某个媒体的音源 URL 后会缓存至本地；当网络处于离线状态时会返回缓存的音源 URL，此时如果有该音乐的离线缓存，会直接命中音乐文件的缓存；当网络处于在线状态时，会获取最新的音源 URL。
-
-#### `no-store`
-
-播放音乐媒体时，始终获取最新的音源 URL。
-
-::: tip
-
-简言之：
-
-- 如果音源 URL 有过期时间，指定为 `no-cache` 或 `no-store`;
-- 如果获取音源 URL 不需要额外网络请求，指定为 `no-store`；
-- 如果音源 URL 为固定链接，且不会轻易改变或删除，指定为 `cache`
-- 无特殊要求的情况下，空缺此配置即可。
-  :::
-
-::: details 🌰 举个例子：
-
-```javascript
-module.exports = {
-  // 缓存策略
-  cacheControl: "no-cache", // 'cache' 'no-store'
-
-  // ...其他字段
-};
-```
-
-:::
+- `cache`：音源 URL 永久缓存，相当于 `maxAge: -1`；
+- `no-store`：始终获取最新的音源 URL，相当于 `maxAge: 0`；
+- `no-cache` 或不填：按默认有效期（10 分钟）缓存。
 
 ### 提示文案 (hints) <Badge type="tip" text="可选" />
 
@@ -293,7 +267,7 @@ module.exports = {
 
 |        键名        |   值类型   |              说明               |
 | :----------------: | :--------: | :-----------------------------: |
-| `importMusicSheet` | `string[]` | 导入歌单的浮层/弹窗上的提示文案 |
+| `importPlaylist` | `string[]` | 导入歌单的浮层/弹窗上的提示文案（旧版键名 `importMusicSheet` 仍然兼容） |
 | `importMusicItem`  | `string[]` | 导入单曲的浮层/弹窗上的提示文案 |
 
 ::: details 🌰 举个例子：
@@ -302,7 +276,7 @@ module.exports = {
 module.exports = {
   hints: {
     // 导入歌单浮层上的提示
-    importMusicSheet: [
+    importPlaylist: [
       "注意事项：导入歌单时需要XXX",
       "第二点注意事项，导入歌单时需要XXX",
     ],
@@ -319,7 +293,7 @@ module.exports = {
 
 :::
 
-### 用户变量 (userVariables) <Badge type="tip" text="可选" /> <Badge type="warning" text="安卓版 >0.1.2-alpha.0" />
+### 用户变量 (userVariables) <Badge type="tip" text="可选" />
 
 用户变量，用来定义一些在插件中会使用到的，由用户定义的变量。
 
@@ -328,7 +302,8 @@ module.exports = {
 |  键名   |  值类型  |                说明                |
 | :-----: | :------: | :--------------------------------: |
 |  `key`  | `string` |             该变量的键             |
-| `title` | `string` | 该变量展示在软件面板中的名称，可选 |
+| `name`  | `string` | 该变量展示在软件面板中的名称，可选；不填时展示 `key` |
+| `hint`  | `string` |   输入框中的提示文案，可选   |
 
 定义后，插件中可通过 `env.getUserVariables()` 获取用户输入的值。
 
@@ -341,7 +316,8 @@ module.exports = {
   userVariables: [
     {
       key: "test1",
-      title: "变量1",
+      name: "变量1",
+      hint: "请输入变量1",
     },
     {
       key: "test2",
@@ -352,7 +328,7 @@ module.exports = {
 };
 ```
 
-在手机端对应插件中会显示如下面板：
+在插件管理中对应插件的用户变量面板如下：
 
 <div class="img-container"><img src="/img/user-variables.jpg" /></div>
 
@@ -368,7 +344,8 @@ module.exports = {
   userVariables: [
     {
       key: "test1",
-      title: "变量1",
+      name: "变量1",
+      hint: "请输入变量1",
     },
     {
       key: "test2",
@@ -384,7 +361,7 @@ module.exports = {
 
 此字段作为插件函数中 `search` 方法的辅助字段，用来说明插件支持的搜索类型。
 
-该字段是一个数组，取值是 `search` 方法支持的所有搜索类型 (`type`)，即：`"music", "sheet", "album", "artist", "lyric"`。
+该字段是一个数组，取值是 `search` 方法支持的所有搜索类型 (`type`)，即：`"music", "playlist", "album", "artist", "lyric"`。
 
 ::: tip
 - 如果填写此字段，则软件会认为 `search` 方法仅支持此字段支持的搜索类型。
@@ -392,10 +369,20 @@ module.exports = {
 - 如果不填此字段，则软件会认为 `search` 方法支持所有的搜索类型。
 :::
 
+::: warning
+歌单的搜索类型在旧版本中叫做 `"sheet"`，新版本改为 `"playlist"`。为了兼容旧插件：
+
+- 如果此字段中写的是 `"sheet"`，搜索歌单时传入的 `type` 是 `"sheet"`；
+- 如果此字段中写的是 `"playlist"`，搜索歌单时传入的 `type` 是 `"playlist"`；
+- 如果不填此字段，安卓版会传入 `"playlist"`，桌面版会传入 `"sheet"`。
+
+因此建议填写此字段。
+:::
+
 ::: details 🌰 举个例子：
 ```javascript
 module.exports = {
-  supportedSearchType: ["music", "album", "sheet", "artist", "lyric"]
+  supportedSearchType: ["music", "album", "playlist", "artist", "lyric"]
   // ...其他字段
 };
 ```
@@ -439,12 +426,12 @@ async function pluginMethod() {
 ::: details 函数签名
 
 ```javascript
-type SupportMediaType = 'music' | 'album' | 'artist' | 'sheet' | 'lyric';
+type SupportMediaType = 'music' | 'album' | 'artist' | 'playlist' | 'lyric';
 type SupportMediaItem = {
     music: IMusicItem;
     album: IAlbumItem;
     artist: IArtistItem;
-    sheet: IMusicSheetItem;
+    playlist: IPlaylistItem;
     lyric: IMusicItem;
 };
 interface ISearchResult<T extends SupportMediaType> {
@@ -472,7 +459,7 @@ type search = <T extends SupportMediaType>(
 | :-----: | :-----------------------------------------: | :--------------------------------------------------------------------- |
 | `query` |                  `string`                   | 搜索的关键词                                                           |
 | `page`  |                  `number`                   | 从 `1` 开始的页码                                                      |
-| `type`  | `"music" \| "album" \| "artist" \| "sheet" \| "lyric"` | 搜索类型，取值为左侧五者之一；<br/> 含义依次为：歌曲、专辑、作者、歌单、歌词 |
+| `type`  | `"music" \| "album" \| "artist" \| "playlist" \| "lyric"` | 搜索类型，取值为左侧五者之一；<br/> 含义依次为：歌曲、专辑、作者、歌单、歌词；<br/> 歌单类型在旧版本中叫做 `"sheet"`，详见 [支持的搜索类型](#支持的搜索类型-supportedsearchtype) |
 
 - 返回值
 
@@ -480,7 +467,7 @@ type search = <T extends SupportMediaType>(
 | 键名 | 类型 | 说明 |
 | :-------------: | :-----------: | :---- |
 | `isEnd` | `boolean` | 搜索是否结束；如果 `isEnd` 被置为 `true`，说明当前已经到达最后一页；<br />此值如果不传，默认为 `true` |
-| `data` | `IMediaItem[]` | `data`的类型和入参中的搜索类型 `type` 有关。<br/> 如果搜索类型是`music`，`data`的类型是 `IMusicItem[]`；<br /> 如果搜索类型是`album`，`data`的类型是 `IAlbumItem[]`；<br /> 如果搜索类型是`artist`，`data`的类型是 `IArtistItem[]`；<br /> 如果搜索类型是`sheet`，`data`的类型是 `IMusicSheetItem[]`；<br/> 如果搜索类型是`lyric`，`data`的类型是 `IMusicItem[]`； |
+| `data` | `IMediaItem[]` | `data`的类型和入参中的搜索类型 `type` 有关。<br/> 如果搜索类型是`music`，`data`的类型是 `IMusicItem[]`；<br /> 如果搜索类型是`album`，`data`的类型是 `IAlbumItem[]`；<br /> 如果搜索类型是`artist`，`data`的类型是 `IArtistItem[]`；<br /> 如果搜索类型是`playlist`，`data`的类型是 `IPlaylistItem[]`；<br/> 如果搜索类型是`lyric`，`data`的类型是 `IMusicItem[]`； |
 
 ::: tip
 `data` 对象数组中，无论数组的元素为何种类型，均会自动为每一个元素添加 `platform` 属性，其值为插件名。
@@ -514,10 +501,10 @@ module.exports = {
       };
     }
     // 搜索歌单
-    else if (type === "sheet") {
+    else if (type === "playlist") {
       return {
         isEnd: true,
-        data: [], // MusicSheetItem 类型的数组
+        data: [], // PlaylistItem 类型的数组
       };
     }
     // 搜索作者
@@ -547,13 +534,13 @@ module.exports = {
 当用户在 app 内点击播放、下载时调用。
 
 ::: warning
-`getMediaSource` 函数缺失时，会自动取入参的 `mediaItem` 的 `url` 字段（如有）作为真实音源。
+`getMediaSource` 函数缺失时，会自动取入参的 `mediaItem` 中对应音质的 `qualities[quality].url` 或 `url` 字段（如有）作为真实音源。
 
 `getMediaSource` 的第二个参数为音质。如果你在函数内没有针对这个参数做判断，APP 内的表现会是所有的音质都相同；如果你只针对特定的音质返回了音乐源，APP 内的表现会是只有特定音质的音频。
 :::
 
 ::: warning
-APP 内调用时，如果当前音质的音乐不存在，则会自动再次调用该函数，根据用户设置传入一个更高（或者更低）的音质。直至找到一个有效音质；或者播放/下载失败，根据用户设置跳过当前歌曲或暂停播放。
+APP 内调用时，如果当前音质的音乐不存在（函数返回 `null` 或抛出异常），则会自动再次调用该函数，根据用户设置传入一个更高（或者更低）的音质。直至找到一个有效音质；或者播放/下载失败，根据用户设置跳过当前歌曲或暂停播放。
 :::
 
 ::: details 函数签名
@@ -566,6 +553,10 @@ interface IMediaSourceResult {
   userAgent?: string;
   /** 音源 */
   url: string;
+  /** 音源 URL 的有效期（秒） */
+  maxAge?: number;
+  /** 实际返回的音质 */
+  quality?: "low" | "standard" | "high" | "super";
 }
 
 // 获取媒体源函数签名
@@ -586,7 +577,7 @@ type getMediaSource = (
 |   参数名    |                    类型                    | 说明                                                                                                |
 | :---------: | :----------------------------------------: | :-------------------------------------------------------------------------------------------------- |
 | `mediaItem` |                `IMusicItem`                | 要获取源的媒体对象，是 `IMusicItem` 类型                                                            |
-|  `quality`  | `"low" \| "standard" \| "high" \| "super"` | 音质，取值为左侧四者之一；<br/> 含义依次为：低音质、标准音质、高音质、超高音质；默认会传 `standard` |
+|  `quality`  | `"low" \| "standard" \| "high" \| "super"` | 音质，取值为左侧四者之一；<br/> 含义依次为：低音质、标准音质、高音质、超高音质；默认音质由用户设置决定 |
 
 - 返回值
 
@@ -595,7 +586,9 @@ type getMediaSource = (
 | :-------------: | :-----------: | :---- |
 | `url` | `string` | 媒体对象的真实 `url` |
 | `headers`| `Record<string, string>` | 请求真实 `url` 时需要的一些额外请求头，如果没有可省略 |
-| `userAgent`| `string` | 请求真实 `url` 时需要的 `userAgent`，如果已经在 `headers` 里写了可省略 （如果有请求头，建议全都写到 `headers` 里） |
+| `userAgent`| `string` | 请求真实 `url` 时需要的 `userAgent`，如果已经在 `headers` 里写了可省略 （建议全都写到 `headers` 里，桌面版只会读取 `headers` 中的 `user-agent`） |
+| `maxAge` <Badge type="tip" text="安卓版" /> | `number` | 音源 URL 可以重复使用的时间，单位为秒。`0` 表示不缓存，每次都重新获取；负数表示永久有效；不填默认为 10 分钟。如果音源 URL 有过期时间，可以按实际的有效期填写 |
+| `quality` | `string` | 实际返回的音质，可省略 |
 
 ::: details 🌰 举个例子：
 你需要在获取音源函数中判断音质，并返回真实音源：
@@ -630,8 +623,6 @@ module.exports = {
 
 获取音乐详情的方法，可省略。当用户在 app 内点击播放时调用。
 
-当用户在 app 内点击播放、下载时调用。
-
 ::: tip
 播放时会先执行 `getMediaSource` 获取音源，接下来执行 `getMusicInfo` 获取完整的音乐信息。<br/> 比如某些搜索结果中不包含专辑封面的歌曲，就可以在这里补充完整。
 :::
@@ -659,7 +650,7 @@ type getMusicInfo = (
 
 - 返回值
 
-返回值是个 `Promise<Partial<IMusicItem>>` 对象，`Promise` 的内容是该音乐（即入参的 `musicItem`）的部分或者全部属性。
+返回值是个 `Promise<Partial<IMusicItem>>` 对象，`Promise` 的内容是该音乐（即入参的 `musicItem`）的部分或者全部属性，会与原有的音乐信息合并。其中 `platform`、`id` 字段不会被修改。
 
 ::: details 🌰 举个例子：
 
@@ -713,6 +704,10 @@ type getLyric = (musicItem: IMusicItem) => Promise<ILyricSource | null>;
 | :-------------: | :-----------: | :---- |
 | `rawLrc`| `string` | 带时间戳的文本格式的歌词文件，如 `[00:00.00] First Lyric` |
 | `translation`| `string` | 带时间戳的文本格式的翻译文件，如 `[00:00.00] 第一句歌词` |
+
+::: warning
+安卓版只会读取返回值中的 `rawLrc` 和 `translation`，没有 `rawLrc` 时会被认为没有歌词。
+:::
 
 
 ::: details 🌰 举个例子：
@@ -801,22 +796,26 @@ module.exports = {
 
 :::
 
-### 获取歌单详情 (getMusicSheetInfo)
+### 获取歌单详情 (getPlaylistInfo)
 
 获取歌单详情，可省略。此函数和获取专辑详情类似。
 
-当用户进入到歌单详情页时调用，用来补全 `sheetItem` 缺失的属性，以及获取专辑下的音乐列表。
+当用户进入到歌单详情页时调用，用来补全 `playlistItem` 缺失的属性，以及获取歌单下的音乐列表。
+
+::: tip
+此函数在旧版本中叫做 `getMusicSheetInfo`，返回值中的 `playlistItem` 叫做 `sheetItem`。新版本 app 仍然兼容旧的写法，插件中同时存在新旧两种写法时，优先调用新的函数。
+:::
 
 ::: details 函数签名
 
 ```javascript
-interface IGetSheetInfoResult = {
+interface IGetPlaylistInfoResult = {
     isEnd?: boolean;
     musicList: IMusicItem[],
-    sheetItem?: Partial<IMusicSheetItem>
+    playlistItem?: Partial<IPlaylistItem>
 }
 
-type getMusicSheetInfo = (sheetItem: MusicSheetItem, page: number) => Promise<IGetSheetInfoResult>;
+type getPlaylistInfo = (playlistItem: IPlaylistItem, page: number) => Promise<IGetPlaylistInfoResult>;
 ```
 
 :::
@@ -829,7 +828,7 @@ type getMusicSheetInfo = (sheetItem: MusicSheetItem, page: number) => Promise<IG
 
 |   参数名    |       类型        | 说明                                            |
 | :---------: | :---------------: | :---------------------------------------------- |
-| `sheetItem` | `IMusicSheetItem` | 要获取详细信息的歌单，是 `IMusicSheetItem` 类型 |
+| `playlistItem` | `IPlaylistItem` | 要获取详细信息的歌单，是 `IPlaylistItem` 类型 |
 |   `page`    |     `number`      | 页码，从 `1` 开始                               |
 
 - 返回值
@@ -837,24 +836,24 @@ type getMusicSheetInfo = (sheetItem: MusicSheetItem, page: number) => Promise<IG
 返回值是个 `Promise` 对象，其内容键值类型如下：
 | 键名 | 类型 | 说明 |
 | :-------------: | :-----------: | :---- |
-| `isEnd` | `boolean` | 专辑内歌曲是否已经到达页尾；默认是 `true` |
-| `musicList` | `IMusicItem[]` | 专辑内的歌曲列表 |
-| `sheetItem` | `Partial<IMusicSheetItem>` | 歌单的一部分字段或者全部字段，用于补充歌单内的其他信息，如简介等。<br/> **仅当 `page <= 1` 时可选返回，其他情况不需要返回此字段** |
+| `isEnd` | `boolean` | 歌单内歌曲是否已经到达页尾；默认是 `true` |
+| `musicList` | `IMusicItem[]` | 歌单内的歌曲列表 |
+| `playlistItem` | `Partial<IPlaylistItem>` | 歌单的一部分字段或者全部字段，用于补充歌单内的其他信息，如简介等。<br/> **仅当 `page <= 1` 时可选返回，其他情况不需要返回此字段** |
 
 ::: details 🌰 举个例子：
-根据专辑简略信息获取专辑内的歌曲：
+根据歌单简略信息获取歌单内的歌曲：
 
 ```javascript
 module.exports = {
   // ...
 
-  async getMusicSheetInfo(sheetItem, page) {
+  async getPlaylistInfo(playlistItem, page) {
     if (page <= 1) {
       return {
         isEnd: false,
         musicList: [],
-        albumItem: {
-          description: "这是专辑的补充说明",
+        playlistItem: {
+          description: "这是歌单的补充说明",
         },
       };
     }
@@ -900,7 +899,7 @@ type getArtistWorks = <T extends ArtistMediaType>(
 | :----------: | :------------------: | :------------------------------------------ |
 | `artistItem` |    `IArtistItem`     | 要获取详细信息的作者，是 `IArtistItem` 类型 |
 |    `page`    |       `number`       | 页码，从 `1` 开始                           |
-|    `type`    | `'music' \| 'album'` | 页码，从 `1` 开始                           |
+|    `type`    | `'music' \| 'album'` | 作品类型，取值为左侧二者之一；<br/> 含义依次为：歌曲、专辑 |
 
 - 返回值
 
@@ -911,7 +910,7 @@ type getArtistWorks = <T extends ArtistMediaType>(
 | `data` | `IMediaItem[]` | `data`的类型和入参中的搜索类型 `type` 有关。<br/> 如果搜索类型是`music`，`data`的类型是 `IMusicItem[]`；<br /> 如果搜索类型是`album`，`data`的类型是 `IAlbumItem[]`； |
 
 ::: details 🌰 举个例子：
-根据专辑简略信息获取专辑内的歌曲：
+根据作者信息获取作者的作品：
 
 ```javascript
 module.exports = {
@@ -995,7 +994,7 @@ module.exports = {
 
 :::
 
-### 导入歌单 (importMusicSheet)
+### 导入歌单 (importPlaylist)
 
 导入歌单，可省略。
 
@@ -1003,13 +1002,15 @@ module.exports = {
 
 ::: warning
 此函数缺失时，插件管理页不会出现 “导入歌单” 按钮。
+
+此函数在旧版本中叫做 `importMusicSheet`，新版本 app 仍然兼容。
 :::
 
 ::: details 函数签名
 
 ```javascript
-// 导入单曲
-type importMusicSheet = (urlLike: string) => Promise<IMusicItem[]>;
+// 导入歌单
+type importPlaylist = (urlLike: string) => Promise<IMusicItem[]>;
 ```
 
 :::
@@ -1036,7 +1037,7 @@ const axios = require("axios");
 module.exports = {
   // ...
 
-  async importMusicSheet(urlLike) {
+  async importPlaylist(urlLike) {
     // 导入歌单
 
     const id = urlLike.match(/http:\/\/www\.foo\.bar\/([0-9]+)/)[1];
@@ -1068,13 +1069,13 @@ module.exports = {
 
 ```javascript
 /** 榜单分组信息 */
-interface IMusicSheetGroupItem {
+interface IPlaylistGroupItem {
   title?: string;
-  data: Array<IMusicSheetItem>;
+  data: Array<IPlaylistItem>;
 }
 
 // 获取榜单信息
-type getTopLists = () => Promise<IMusicSheetGroupItem[]>;
+type getTopLists = () => Promise<IPlaylistGroupItem[]>;
 ```
 
 :::
@@ -1087,12 +1088,12 @@ type getTopLists = () => Promise<IMusicSheetGroupItem[]>;
 
 - 返回值
 
-返回值是个 `Promise<IMusicSheetGroupItem[]>` 数组，即榜单分组信息。**数组的每一项**键值类型如下：
+返回值是个 `Promise<IPlaylistGroupItem[]>` 数组，即榜单分组信息。**数组的每一项**键值类型如下：
 
 |  键名   |        类型         | 说明                                                                                                                                                                    |
 | :-----: | :-----------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `title` |      `string`       | 分组名。如果不需要分组，则忽略此字段。                                                                                                                                  |
-| `data`  | `IMusicSheetItem[]` | 榜单对象数组。<br />注意：这里的榜单仅仅是数据结构和歌单相同，进入榜单页时并不会调用 `getMusicSheetInfo` 函数，而是会调用下文的 `getTopListDetail` 获取榜单的详细信息。 |
+| `data`  | `IPlaylistItem[]` | 榜单对象数组。<br />注意：这里的榜单仅仅是数据结构和歌单相同，进入榜单页时并不会调用 `getPlaylistInfo` 函数，而是会调用下文的 `getTopListDetail` 获取榜单的详细信息。 |
 
 ::: details 🌰 举个例子：
 
@@ -1109,7 +1110,7 @@ module.exports = {
           {
             id: "新歌榜的ID",
             description: "新歌榜的描述",
-            coverImg: "新歌榜的封面",
+            artwork: "新歌榜的封面",
             title: "新歌榜",
           },
         ],
@@ -1132,12 +1133,13 @@ module.exports = {
 ```typescript
 interface ITopListInfoResult {
   isEnd?: boolean;
-  topListItem?: IMusic.IMusicSheetItem;
-  musicList?: IMusic.IMusicItem[];
+  topListItem?: IPlaylistItem;
+  musicList?: IMusicItem[];
 }
 // 获取榜单详情
 type getTopListDetail = (
-  topListItem: IMusicSheetItem
+  topListItem: IPlaylistItem,
+  page: number
 ) => Promise<ITopListInfoResult>;
 ```
 
@@ -1151,7 +1153,7 @@ type getTopListDetail = (
 
 |    参数名     |       类型        | 说明                                                                      |
 | :-----------: | :---------------: | :------------------------------------------------------------------------ |
-| `topListItem` | `IMusicSheetItem` | 榜单条目，即 `getTopLists` 返回的榜单分组列表中的某一个 `IMusicSheetItem` |
+| `topListItem` | `IPlaylistItem` | 榜单条目，即 `getTopLists` 返回的榜单分组列表中的某一个 `IPlaylistItem` |
 |    `page`     |     `number`      | 页码，从 `1` 开始                                                         |
 
 - 返回值
@@ -1161,7 +1163,7 @@ type getTopListDetail = (
 |     键名      |       类型        | 说明                            |
 | :-----------: | :---------------: | :------------------------------ |
 |    `isEnd`    |     `boolean`     | 是否到达列表结尾，默认为 `true` |
-| `topListItem` | `IMusicSheetItem` | 补充说明的歌单信息              |
+| `topListItem` | `IPlaylistItem` | 补充说明的歌单信息              |
 |  `musicList`  |  `IMusicItem[]`   | 当前页码的歌曲                  |
 
 ::: details 🌰 举个例子：
@@ -1182,11 +1184,15 @@ module.exports = {
 
 :::
 
-### 获取推荐歌单 tag (getRecommendSheetTags)
+### 获取推荐歌单 tag (getRecommendPlaylistTags)
 
 获取热门歌单的 tag 分类，可省略。
 
 当用户进入推荐歌单页，且点击对应插件时，会调用此函数。
+
+::: tip
+此函数在旧版本中叫做 `getRecommendSheetTags`，新版本 app 仍然兼容。
+:::
 
 ::: details 函数签名
 
@@ -1205,14 +1211,14 @@ interface ITagGroup {
   data: ITag[];
 }
 
-interface IGetRecommendSheetTagsResult {
+interface IGetRecommendPlaylistTagsResult {
   // 固定的tag
   pinned?: ITag[];
   // 更多面板中的tag
   data?: ITagGroup[];
 }
 
-type getRecommendSheetTags = () => Promise<IGetRecommendSheetTagsResult>;
+type getRecommendPlaylistTags = () => Promise<IGetRecommendPlaylistTagsResult>;
 ```
 
 :::
@@ -1225,11 +1231,11 @@ type getRecommendSheetTags = () => Promise<IGetRecommendSheetTagsResult>;
 
 - 返回值
 
-返回值是个 `Promise<IGetRecommendSheetTagsResult>` 对象。其内容键值类型如下：
+返回值是个 `Promise<IGetRecommendPlaylistTagsResult>` 对象。其内容键值类型如下：
 
 |   键名   |     类型      | 说明                                                                                          |
 | :------: | :-----------: | :-------------------------------------------------------------------------------------------- |
-| `pinned` |    `ITag`     | 固定在顶部的 `tag`。每个 `tag` 至少包含 `id` 和 `title` 两个字段                              |
+| `pinned` |    `ITag[]`     | 固定在顶部的 `tag`。每个 `tag` 至少包含 `id` 和 `title` 两个字段，`id` 不能为空字符串                              |
 |  `data`  | `ITagGroup[]` | `tag` 分组数组。<br /> 每个分组可选包含一个标题 `title`，以及该分组下的所有 `ITag` 类型的标签 |
 
 ::: details 🌰 举个例子：
@@ -1238,7 +1244,7 @@ type getRecommendSheetTags = () => Promise<IGetRecommendSheetTagsResult>;
 module.exports = {
   // ...
 
-  async getRecommendSheetTags() {
+  async getRecommendPlaylistTags() {
     // 获取推荐歌单 tag
     return {
       pinned: [
@@ -1269,22 +1275,26 @@ module.exports = {
 
 :::
 
-### 获取某个 tag 下的所有歌单 (getRecommendSheetsByTag)
+### 获取某个 tag 下的所有歌单 (getRecommendPlaylistsByTag)
 
 获取某个 `tag` 下的所有歌单列表，可省略。
 
-当用户点击某个 `tag` 时会调用此方法。当点击某个具体的歌单时，会进入具体歌单页面，并调用 `getMusicSheetInfo` 获取歌单信息。
+当用户点击某个 `tag` 时会调用此方法。当点击某个具体的歌单时，会进入具体歌单页面，并调用 `getPlaylistInfo` 获取歌单信息。
+
+::: tip
+此函数在旧版本中叫做 `getRecommendSheetsByTag`，新版本 app 仍然兼容。
+:::
 
 ::: details 函数签名
 
 ```typescript
 // 获取某个 tag 下的所有歌单
-type getRecommendSheetsByTag = (
+type getRecommendPlaylistsByTag = (
   tag: ITag,
   page?: number
 ) => Promise<{
   isEnd: boolean;
-  data: Array<IMusicSheetItem>;
+  data: Array<IPlaylistItem>;
 }>;
 ```
 
@@ -1302,7 +1312,7 @@ type getRecommendSheetsByTag = (
 | `page` | `number` | 页码，从 `1` 开始 |
 
 :::warning
-需要注意，app 会有一个默认 `tag`，这个 `tag` 的 id 为空字符串（后续可能修改逻辑）。
+需要注意，桌面版会有一个默认 `tag`，这个 `tag` 的 id 为空字符串，通常用来返回默认的推荐歌单；安卓版默认选中 `getRecommendPlaylistTags` 返回的第一个 `tag`。
 :::
 
 - 返回值
@@ -1312,7 +1322,7 @@ type getRecommendSheetsByTag = (
 |  键名   |        类型         | 说明                            |
 | :-----: | :-----------------: | :------------------------------ |
 | `isEnd` |      `boolean`      | 是否到达列表结尾，默认为 `true` |
-| `data`  | `IMusicSheetItem[]` | 歌单列表                        |
+| `data`  | `IPlaylistItem[]` | 歌单列表                        |
 
 ::: details 🌰 举个例子：
 
@@ -1320,7 +1330,7 @@ type getRecommendSheetsByTag = (
 module.exports = {
   // ...
 
-  async getRecommendSheetsByTag(tagItem) {
+  async getRecommendPlaylistsByTag(tagItem, page) {
     // 获取某个 tag 下的所有歌单
     return {
       isEnd: false,
@@ -1340,103 +1350,19 @@ module.exports = {
 :::
 
 
-### 获取推荐歌单 tag (getRecommendSheetTags)
-
-获取热门歌单的 tag 分类，可省略。
-
-当用户进入推荐歌单页，且点击对应插件时，会调用此函数。
-
-::: details 函数签名
-
-```typescript
-interface ITag {
-  // tag 的唯一标识
-  id: string;
-  // tag 标题
-  title: string;
-}
-
-interface ITagGroup {
-  // 分组标题
-  title: string;
-  // tag 列表
-  data: ITag[];
-}
-
-interface IGetRecommendSheetTagsResult {
-  // 固定的tag
-  pinned?: ITag[];
-  // 更多面板中的tag
-  data?: ITagGroup[];
-}
-
-type getRecommendSheetTags = () => Promise<IGetRecommendSheetTagsResult>;
-```
-
-:::
-
-**参数**
-
-- 入参：
-
-函数没有入参。
-
-- 返回值
-
-返回值是个 `Promise<IGetRecommendSheetTagsResult>` 对象。其内容键值类型如下：
-
-|   键名   |     类型      | 说明                                                                                          |
-| :------: | :-----------: | :-------------------------------------------------------------------------------------------- |
-| `pinned` |    `ITag`     | 固定在顶部的 `tag`。每个 `tag` 至少包含 `id` 和 `title` 两个字段                              |
-|  `data`  | `ITagGroup[]` | `tag` 分组数组。<br /> 每个分组可选包含一个标题 `title`，以及该分组下的所有 `ITag` 类型的标签 |
-
-::: details 🌰 举个例子：
-
-```javascript
-module.exports = {
-  // ...
-
-  async getRecommendSheetTags() {
-    // 获取推荐歌单 tag
-    return {
-      pinned: [
-        {
-          id: "1",
-          title: "纯音乐",
-        },
-      ],
-      data: [
-        {
-          title: "年代",
-          data: [
-            {
-              id: "101",
-              title: "80后",
-            },
-            {
-              id: "102",
-              title: "90后",
-            },
-          ],
-        },
-      ],
-    };
-  },
-};
-```
-
-### 获取某个歌曲的评论 (getMusicComments)
+### 获取某个歌曲的评论 (getMusicComments) <Badge type="tip" text="安卓版" />
 
 获取某个歌曲的评论，可省略。
 
-当用户点击评论图标时会调用此方法。
+当用户点击评论图标时会调用此方法。目前只有安卓版支持查看评论。
 
 ::: details 函数签名
 
 ```typescript
-// 获取某个 tag 下的所有歌单
+// 获取某个歌曲的评论
 type getMusicComments = (
-  musicItem: IMusicItem
+  musicItem: IMusicItem,
+  page?: number
 ) => Promise<{
   isEnd: boolean;
   data: Array<IComment>;
@@ -1449,11 +1375,12 @@ type getMusicComments = (
 
 - 入参：
 
-函数接收 1 个参数
+函数接收 2 个参数
 
 | 参数名 |   类型   | 说明              |
 | :----: | :------: | :---------------- |
 | `musicItem`  |  `IMusicItem`  | 某个歌曲       |
+| `page` | `number` | 页码，从 `1` 开始 |
 
 
 - 返回值
@@ -1471,14 +1398,15 @@ type getMusicComments = (
 module.exports = {
   // ...
 
-  async getMusicComments(musicItem) {
+  async getMusicComments(musicItem, page) {
     // 获取某个歌曲的所有评论
     return {
       isEnd: false,
       data: [
         {
           id: "评论1",
-          nickName: "https://xxx.jpg",
+          nickName: "用户名",
+          avatar: "https://xxx.jpg",
           comment: "这是一条评论"
         },
       ],

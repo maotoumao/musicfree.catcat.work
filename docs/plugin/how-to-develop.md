@@ -62,8 +62,10 @@ module.exports = {
       // 获取网站的html
       const rawHtml = (
         await axios.get("https://freesound.org/search", {
-          q: query,
-          page,
+          params: {
+            q: query,
+            page,
+          },
         })
       ).data;
       // TODO: 接下来解析html
@@ -88,8 +90,10 @@ module.exports = {
             // 获取网站的html
             const rawHtml = (
                 await axios.get("https://freesound.org/search", {
-                    q: query,
-                    page,
+                    params: {
+                        q: query,
+                        page,
+                    },
                 })
             ).data;
 

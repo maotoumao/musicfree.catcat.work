@@ -67,8 +67,12 @@ onMounted(async () => {
 
 ## :question: 我应该安装哪个文件
 
-- Win10 及以上用户请安装 MusicFree-{version}-windows-setup.exe
+- Win10 及以上用户请安装 MusicFree-{version}-win32-x64-setup.exe（免安装版：MusicFree-{version}-win32-x64-portable.zip）
 
-- Win7 至 Win 8.1 用户请安装 MusicFree-{version}-windows-legacy-setup.exe
+- Win7 至 Win 8.1 用户请安装 MusicFree-{version}-win32-x64-legacy-setup.exe（免安装版：MusicFree-{version}-win32-x64-legacy-portable.zip）
 
-- Macos Intel 用户请安装 MusicFree-{version}-windows-macos-x86.dmg
+- Macos Apple 芯片（M 系列）用户请安装 MusicFree-{version}-darwin-arm64.dmg
+
+- Macos Intel 用户请安装 MusicFree-{version}-darwin-x64.dmg
+
+- Linux 用户请根据系统和架构安装 MusicFree-{version}-linux-amd64.deb / .rpm 或 MusicFree-{version}-linux-arm64.deb / .rpm

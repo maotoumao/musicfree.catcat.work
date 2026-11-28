@@ -67,9 +67,13 @@ interface IMusicItem extends IMediaBase {
   artwork?: string;
   /** 默认音源 */
   url?: string;
-  /** 歌词URL */
+  /** 各音质的信息，如 { standard: { url: "https://...", size: 123456 } } */
+  qualities?: Partial<Record<"low" | "standard" | "high" | "super", { url?: string; size?: number }>>;
+  /** 别名 */
+  alias?: string;
+  /** 歌词URL（仅桌面版使用，建议通过 getLyric 返回歌词） */
   lrc?: string;
-  /** 歌词文本 */
+  /** 歌词文本（仅桌面版使用，建议通过 getLyric 返回歌词） */
   rawLrc?: string;
   // 其他，你可以在这里扩展你自己的字段
   [k: string | number | symbol]: any;
@@ -125,49 +129,47 @@ interface IAlbumItem extends IMediaBase {
   worksNum?: number;
   /** 播放次数 */
   playCount?: number;
+  /** 发行日期 */
+  date?: string;
   /** 播放列表 */
   musicList?: IMusicItem[];
-  /** 歌单创建日期 */
-  createAt?: number;
-  // 歌单作者
+  // 专辑作者
   artist?: string;
 }
 ```
 
 MusicFree 协议中所有涉及到【专辑】的概念，都应该符合 `IAlbumItem` 数据结构。
 
-## 歌单类型：IMusicSheetItem
+## 歌单类型：IPlaylistItem
 
-MusicFree 定义的歌单类型。歌单类型的数据结构其实和 `IAlbumItem` 完全一致，只不过里面有些字段的含义不同，比如 `artist` 在专辑中代表专辑作者，但在歌单中代表创建歌单的用户。`IMusicSheetItem` 签名如下：
+MusicFree 定义的歌单类型（旧版文档中叫做 `IMusicSheetItem`）。歌单类型的数据结构和 `IAlbumItem` 类似，只不过里面有些字段的含义不同，比如 `artist` 在专辑中代表专辑作者，但在歌单中代表创建歌单的用户。榜单也使用这个数据结构。`IPlaylistItem` 签名如下：
 
 ```typescript
-interface IMusicSheetItem extends IMediaBase {
+interface IPlaylistItem extends IMediaBase {
   // 媒体来源
   platform: string;
   // 媒体ID
   id: string;
-  /** 作者 */
-  artist: string;
-  /** 歌曲标题 */
-  title: string;
-  /** 时长(s) */
-  duration?: number;
-  /** 专辑名 */
-  album?: string;
-  /** 专辑封面图 */
+  /** 封面图 */
   artwork?: string;
-  /** 默认音源 */
-  url?: string;
-  /** 歌词URL */
-  lrc?: string;
-  /** 歌词文本 */
-  rawLrc?: string;
-  // 其他，你可以在这里扩展你自己的字段
-  [k: string | number | symbol]: any;
+  /** 标题 */
+  title: string;
+  /** 描述 */
+  description?: string;
+  /** 歌曲总数 */
+  worksNum?: number;
+  /** 播放次数 */
+  playCount?: number;
+  /** 播放列表 */
+  musicList?: IMusicItem[];
+  /** 歌单创建日期（毫秒时间戳） */
+  createAt?: number;
+  // 歌单作者
+  artist?: string;
 }
 ```
 
-MusicFree 协议中所有涉及到【歌曲】的概念，都应该符合 `IMusicItem` 数据结构。
+MusicFree 协议中所有涉及到【歌单】的概念，都应该符合 `IPlaylistItem` 数据结构。
 
 ## 评论类型：IComment
 
@@ -183,11 +185,11 @@ interface IComment {
     comment: string;
     // 点赞数
     like?: number;
-    // 评论时间
+    // 评论时间（毫秒时间戳）
     createAt?: number;
     // 地址
     location?: string;
-    // 回复
+    // 回复（只展示一层）
     replies?: Omit<IComment, 'replies'>[];
 }
 ```
