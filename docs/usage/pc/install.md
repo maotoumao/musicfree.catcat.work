@@ -45,6 +45,10 @@ onMounted(async () => {
 
 # 如何安装应用 <Badge type="tip" v-if="latestVersion" :text="`最新版: ${latestVersion?.version}`" />
 
+::: tip 下载安装包
+到[桌面版下载区](/download#desktop)选择适合你设备的安装包。
+:::
+
 你可以从以下途径获取 {{ appName }} 的最新下载地址：
 
 
@@ -60,9 +64,9 @@ onMounted(async () => {
 
 [MusicFree 桌面版 Github Releases](https://github.com/maotoumao/MusicFreeDesktop/releases)
 
-## :blue_heart: 云盘
+## :blue_heart: 网站下载页（国内线路）
 
-目前所有的版本会上传到云盘中，可在站点首页跳转到下载地址。
+在[下载页](/download#desktop)选好安装包，点「国内线路」下载。想要更早的版本，到下载页底部的「所有版本（GitHub Releases）」里找。
 
 
 ## :question: 我应该安装哪个文件

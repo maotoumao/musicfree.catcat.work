@@ -10,11 +10,8 @@ hero:
     src: /img/wechat_channel.jpg
   actions:
     - theme: brand
-      text: PC 版下载
-      link: https://r0rvr854dd1.feishu.cn/drive/folder/IrVEfD67KlWZGkdqwjecLHFNnBb
-    - theme: brand
-      text: 安卓版下载
-      link: https://r0rvr854dd1.feishu.cn/drive/folder/KLqKfWOA3lx8MKdo8xNcYpR8n7t
+      text: 下载 MusicFree
+      link: /download
     - theme: alt
       text: PC 版源代码
       link: https://github.com/maotoumao/MusicFreeDesktop

@@ -8,6 +8,7 @@ export default defineConfig({
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
+      { text: "下载", link: "/download" },
       { text: "使用指南", link: "/usage/mobile/install" },
       { text: "插件开发", link: "/plugin/introduction" },
       { text: "常见问题", link: "/qa/common" },
