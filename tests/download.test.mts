@@ -144,6 +144,19 @@ test('classifyAsset 与契约表一致，版本号不符或契约外返回 null'
   assert.equal(classifyAsset('desktop', 'MusicFree-1.0.0-win32-x64-setup.zip', '1.0.0'), null);
 });
 
+test('桌面 macOS 旧版包（1.0.1 起）：能识别，但不是正式版必备，没有它的 1.0.0 清单照常可用', () => {
+  assert.deepEqual(classifyAsset('desktop', 'MusicFree-1.0.1-darwin-x64-legacy.dmg', '1.0.1'), { os: 'macos', arch: 'x64', kind: 'legacy-dmg' });
+  assert.equal(classifyAsset('desktop', 'MusicFree-1.0.1-darwin-arm64-legacy.dmg', '1.0.1'), null);
+  const withLegacy = { ...DESKTOP, files: [...DESKTOP.files, file('MusicFree-1.0.0-darwin-x64-legacy.dmg', 'desktop')] };
+  const parsed = parseLatest('desktop', { schema: 1, product: 'desktop', stable: withLegacy, prerelease: null });
+  assert.equal(parsed?.stable?.files.length, 11);
+  assert.ok(parsed?.stable?.files.some(f => f.kind === 'legacy-dmg'));
+  assert.equal(parseLatest('desktop', { schema: 1, product: 'desktop', stable: DESKTOP, prerelease: null })?.stable?.files.length, 10);
+  // macOS 浏览器 UA 冻结在 10_15_7，看不出系统版本：主按钮仍推荐正式包
+  const rec = names(recommend(detectPlatform(UA.macChrome), parsed?.stable ?? null));
+  assert.ok(rec?.primary && !rec.primary.includes('legacy'));
+});
+
 test('parseLatest 只接受合契约的 latest.json', () => {
   const good = { schema: 1, product: 'android', stable: ANDROID, prerelease: ANDROID_BETA };
   assert.equal(parseLatest('android', good)?.stable?.files.length, 5);

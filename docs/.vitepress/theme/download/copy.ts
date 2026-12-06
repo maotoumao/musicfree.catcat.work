@@ -82,6 +82,7 @@ export const copy = {
     'windows-x64-legacy-portable': 'Windows 7 / 8 / 8.1 免安装版（解压即用）',
     'macos-arm64-dmg': 'macOS 版（Apple M 系列芯片）',
     'macos-x64-dmg': 'macOS 版（Intel 芯片）',
+    'macos-x64-legacy-dmg': 'macOS 10.13～12 旧版（Intel 芯片）',
     'linux-x64-deb': 'Linux x64（amd64）· deb（Debian、Ubuntu 等）',
     'linux-x64-rpm': 'Linux x64（amd64）· rpm（Fedora、openSUSE 等）',
     'linux-arm64-deb': 'Linux ARM64 · deb（Debian、Ubuntu 等）',

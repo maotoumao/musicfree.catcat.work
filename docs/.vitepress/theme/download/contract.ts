@@ -12,6 +12,7 @@ export type Kind =
   | 'legacy-setup'
   | 'legacy-portable'
   | 'dmg'
+  | 'legacy-dmg'
   | 'deb'
   | 'rpm';
 
@@ -50,7 +51,11 @@ export const REPOS: Record<Product, string> = {
   desktop: 'maotoumao/MusicFreeDesktop',
 };
 
-/** 正式版必须带齐的安装包（os-arch-kind），与发布脚本的 REQUIRED_STABLE 一致 */
+/**
+ * 正式版必须带齐的安装包（os-arch-kind），与发布脚本的 REQUIRED_STABLE 一致
+ * 例外：桌面的 macos-x64-legacy-dmg（macOS 10.13～12 旧版）从 1.0.1 起才有，这里只识别、不要求，
+ * 否则已发布的 1.0.0 清单会整份作废
+ */
 export const REQUIRED_STABLE: Record<Product, string[]> = {
   android: ['android-arm64-apk', 'android-armv7-apk', 'android-x64-apk', 'android-x86-apk', 'android-universal-apk'],
   desktop: [
@@ -97,6 +102,10 @@ export function classifyAsset(
   m = name.match(/^MusicFree-(.+)-win32-x64-(portable|legacy-portable)\.zip$/);
   if (m) {
     return m[1] === version ? { os: 'windows', arch: 'x64', kind: m[2] as Kind } : null;
+  }
+  m = name.match(/^MusicFree-(.+)-darwin-x64-legacy\.dmg$/);
+  if (m) {
+    return m[1] === version ? { os: 'macos', arch: 'x64', kind: 'legacy-dmg' } : null;
   }
   m = name.match(/^MusicFree-(.+)-darwin-(x64|arm64)\.dmg$/);
   if (m) {

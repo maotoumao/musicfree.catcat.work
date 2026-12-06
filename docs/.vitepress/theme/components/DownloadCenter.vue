@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { useData } from 'vitepress';
 
 import type { Product, Release, ReleaseFile } from '../download/contract.ts';
-import { copy } from '../download/copy.ts';
+import { copyFor } from '../download/copies.ts';
 import { detectPlatform, readUaHints, type Platform } from '../download/detect.ts';
 import { productFor, recommend } from '../download/recommend.ts';
 import { loadProduct, releasesPage, type LoadResult } from '../download/source.ts';
 
 const PRODUCTS: Product[] = ['android', 'desktop'];
+
+// 文案随页面语言（/、/zh-TW/、/en/）切换
+const { localeIndex, lang } = useData();
+const copy = computed(() => copyFor(localeIndex.value));
 
 const platform = ref<Platform>({ os: 'unknown' });
 const loaded = reactive<Record<Product, LoadResult | null>>({ android: null, desktop: null });
@@ -127,23 +132,23 @@ const orderedProducts = computed<Product[]>(() =>
 function platformText(p: Platform): string {
   switch (p.os) {
     case 'android':
-      return copy.platform.android;
+      return copy.value.platform.android;
     case 'ios':
-      return copy.platform.ios;
+      return copy.value.platform.ios;
     case 'windows':
-      return p.bits32 ? copy.platform.windows32 : p.legacy ? copy.platform.windowsLegacy : copy.platform.windows;
+      return p.bits32 ? copy.value.platform.windows32 : p.legacy ? copy.value.platform.windowsLegacy : copy.value.platform.windows;
     case 'macos':
-      return p.arch === 'arm64' ? copy.platform.macArm : p.arch === 'x64' ? copy.platform.macIntel : copy.platform.mac;
+      return p.arch === 'arm64' ? copy.value.platform.macArm : p.arch === 'x64' ? copy.value.platform.macIntel : copy.value.platform.mac;
     case 'linux':
-      return p.arch === 'arm64' ? copy.platform.linuxArm : p.arch === 'x64' ? copy.platform.linuxX64 : copy.platform.linux;
+      return p.arch === 'arm64' ? copy.value.platform.linuxArm : p.arch === 'x64' ? copy.value.platform.linuxX64 : copy.value.platform.linux;
     default:
       return '';
   }
 }
 
 function fileLabel(f: ReleaseFile): string {
-  const key = `${f.os}-${f.arch}-${f.kind}` as keyof typeof copy.files;
-  return copy.files[key] ?? f.name;
+  const key = `${f.os}-${f.arch}-${f.kind}` as keyof typeof copy.value.files;
+  return copy.value.files[key] ?? f.name;
 }
 
 function formatSize(bytes: number): string {
@@ -155,7 +160,7 @@ function formatSize(bytes: number): string {
 
 function formatDate(iso: string): string {
   const date = iso ? new Date(iso) : null;
-  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('zh-CN') : '';
+  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(lang.value) : '';
 }
 
 function primaryHref(f: ReleaseFile): string {

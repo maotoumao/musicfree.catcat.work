@@ -3,6 +3,9 @@
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import { AD_CLIENT, AD_SLOTS, pushAd, sideAdsFit, watchLayout, whenAdsReady } from '../ads.ts';
+import { useAdCopy } from '../ad-locale.ts';
+
+const ad = useAdCopy();
 
 const hasSideAds = Boolean(AD_SLOTS.left || AD_SLOTS.right);
 const visible = ref(false);
@@ -53,8 +56,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <aside v-if="filled" v-show="visible" class="bottom-ad" aria-label="广告">
-    <p class="bottom-ad-label">广告</p>
+  <aside v-if="filled" v-show="visible" class="bottom-ad" :aria-label="ad.label">
+    <p class="bottom-ad-label">{{ ad.label }}</p>
     <ins
       class="adsbygoogle"
       style="display: block"

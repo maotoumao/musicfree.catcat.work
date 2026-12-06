@@ -13,7 +13,9 @@ import {
   sideAdTop,
   watchLayout,
 } from '../ads.ts';
+import { useAdCopy } from '../ad-locale.ts';
 
+const ad = useAdCopy();
 const sides = (['left', 'right'] as const).filter(side => AD_SLOTS[side]);
 const fits = ref(false);
 /** 已渲染并填充：<ins> 只在可见时渲染并立即 push，之后窄屏只隐藏不移除 */
@@ -69,7 +71,7 @@ onBeforeUnmount(() => {
       :key="side"
       :class="['side-ad', `side-ad-${side}`]"
       :style="{ top: `${top}px`, width: `${SIDE_AD_WIDTH}px`, height: `${SIDE_AD_HEIGHT}px` }"
-      aria-label="广告"
+      :aria-label="ad.label"
     >
       <ins
         class="adsbygoogle"

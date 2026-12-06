@@ -1,4 +1,4 @@
-// 下载页的广告约束：下载页在 AdSense 后台被排除出自动广告（自动广告会把正文里的词变成广告链接、
+// 下载页的广告约束：下载页在 AdSense 后台被排除出自动广告（三种语言的下载页 URL 都要排除；自动广告会把正文里的词变成广告链接、
 // 在按钮旁插广告，容易误导）。宽屏只在左右空白处放两个手动广告位；两侧放不下时（手机、平板、窄窗口）
 // 改为页面最底部一个自适应广告位，排在所有下载内容之后。
 
@@ -20,8 +20,9 @@ export const SIDE_AD_HEIGHT = 600;
 /** 侧边广告与正文、窗口边缘的最小间距 */
 export const SIDE_AD_GAP = 24;
 
+/** 各语言的下载页：/download、/zh-TW/download、/en/download（可带 .html） */
 export function isDownloadPath(path: string): boolean {
-  return /^\/download(?:\.html)?$/.test(path);
+  return /^\/(?:(?:zh-TW|en)\/)?download(?:\.html)?$/.test(path);
 }
 
 /** 侧边广告距窗口顶部的位置：导航栏下方留一个间距 */
