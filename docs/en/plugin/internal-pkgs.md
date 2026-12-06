@@ -14,7 +14,7 @@ MusicFree includes the npm packages below. Plugins can use them directly without
 | big-integer | 1.6.52 | 1.6.52 | Large integers |
 | qs | 6.15.3 | 6.17.1 | Parameter serialization |
 | he | 1.2.0 | 1.2.0 | HTML entity encoding and decoding |
-| cheerio | 1.0.0-rc.12 | 1.2.0 | HTML parsing |
+| cheerio | 1.0.0-rc.12 | 1.2.0 (Windows 7 and legacy macOS builds: 1.0.0-rc.12) | HTML parsing |
 | webdav | 5.10.0 | 5.10.0 | WebDAV |
 
 ::: warning

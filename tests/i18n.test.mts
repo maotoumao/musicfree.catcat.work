@@ -29,6 +29,7 @@ test('界面名与 App 繁体界面一致，不按 OpenCC 词汇转换', () => {
   assert.equal(toTraditional('【设置】-【下载】-【文件名格式】'), '【設置】-【下載】-【文件名格式】');
   assert.equal(toTraditional('插件实例可以扩展全局字段'), '插件實例可以擴充全域欄位');
   assert.equal(toTraditional('关注公众号「一只猫头猫」'), '關注公眾號「一只猫头猫」');
+  assert.equal(toTraditional('无法后台播放，检查文件扩展名'), '無法背景播放，檢查檔案副檔名');
 });
 
 test('站内页面链接加 /zh-TW 前缀，其余不变', () => {
