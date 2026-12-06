@@ -160,9 +160,13 @@ global.env = {
   appVersion: "1.0.0",
   os: "android",
   lang: "zh-CN",
+  // Host capabilities. To test the unsupported case, remove the relevant entry or the entire capabilities object.
+  capabilities: { structuredLyric: true },
 };
 const plugin = require("./plugin.js");
 ```
+
+`env.capabilities` declares which features the client supports. It currently has one entry, `structuredLyric`, for [structured / word-by-word lyrics](/en/plugin/protocol#structured-lyric). The object is static and read-only. The client version determines its contents, regardless of user settings. Older clients omit this field, so **a missing capability means the feature is unsupported**. Check for support with `env.capabilities?.structuredLyric === true`. See [Host capabilities (env.capabilities)](/en/plugin/protocol#env-capabilities) for details.
 
 
 ::: danger

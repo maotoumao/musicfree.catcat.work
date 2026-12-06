@@ -307,6 +307,10 @@ This field is an array of objects with the following keys:
 
 Once defined, call `env.getUserVariables()` in the plugin to get the user-entered values.
 
+::: tip
+The client injects `env` as a global variable in the plugin. It provides `env.getUserVariables()` for user-entered values and `env.capabilities` for checking which features the client supports. See [Host capabilities (env.capabilities)](#env-capabilities).
+:::
+
 ::: details 🌰 Example
 
 Define the variables in the plugin like this:
@@ -673,12 +677,55 @@ module.exports = {
 
 Optional. MusicFree calls this function when the song changes and to fetch the lyrics for lyric search results.
 
+You can return lyrics in either or both of these forms.
+
+- **Line-level lyrics** use the `rawLrc`, `translation`, and `romanization` strings. Each can contain standard line-level LRC or plain text. All client versions can display line-level lyrics.
+- **Structured lyrics** <Badge type="tip" text="New" /> use the `lines` array, which can include word-by-word timing, translations, romanization, singer identifiers, and background vocals. See [Structured / word-by-word lyrics](#structured-lyric) below.
+
 ::: details Function signature
 
-```javascript
+```typescript
 interface ILyricSource {
-  rawLrc?: string; // Lyrics as text
-  translation?: string; // Translation as text
+  /** Original lyrics in standard line-level LRC or plain text */
+  rawLrc?: string;
+  /** Translation in standard line-level LRC or plain text */
+  translation?: string;
+  /** Romanization in standard line-level LRC or plain text (new) */
+  romanization?: string;
+  /** Structured lyrics (new). Takes precedence when valid. */
+  lines?: RawLyricLine[];
+  /** @deprecated Lyrics URL from the old protocol. Use rawLrc instead. */
+  lrc?: string;
+}
+
+/** A lyric line contains the time range of one sung phrase and its text in different forms. */
+interface RawLyricLine {
+  /** Start time in milliseconds from the start of the track. Required. */
+  start: number;
+  /** End time in milliseconds from the start of the track. Omit if unknown. */
+  end?: number;
+  /** Original lyrics. Required. */
+  original: RawLyricText;
+  /** Translation */
+  translation?: RawLyricText;
+  /** Romanization (can use scripts other than the Latin alphabet) */
+  romanization?: RawLyricText;
+  /** Opaque singer identifier. Equal identifiers indicate the same singer. */
+  voice?: string;
+  /** Whether this line is a background vocal (harmonies or overlapping phrases) */
+  isBackground?: boolean;
+}
+
+/** A whole string or an array of timed fragments, used for the original, translation, and romanization. */
+type RawLyricText = string | RawLyricSegment[];
+
+interface RawLyricSegment {
+  /** Start time in milliseconds from the start of the track */
+  start: number;
+  /** End time in milliseconds from the start of the track. Omit if unknown. */
+  end?: number;
+  /** Text for this fragment. Join the fragments in order to get the full text. */
+  text: string;
 }
 
 // Lyrics function signature
@@ -702,11 +749,16 @@ The function takes one parameter:
 The function returns a `Promise` that resolves to an object with these fields:
 | Key | Type | Description |
 | :-------------: | :-----------: | :---- |
-| `rawLrc` | `string` | Timestamped lyrics in text format, such as `[00:00.00] First Lyric` |
-| `translation` | `string` | Timestamped translation in text format, such as `[00:00.00] 第一句歌词` |
+| `rawLrc` | `string` | Original lyrics as timestamped text, such as `[00:00.00] First Lyric`, or plain text without timestamps |
+| `translation` | `string` | Translation as timestamped text, such as `[00:00.00] 第一句歌词`, or plain text without timestamps |
+| `romanization` <Badge type="tip" text="New" /> | `string` | Phonetic rendering, such as rōmaji or pinyin. Uses the same format as `translation`. |
+| `lines` <Badge type="tip" text="New" /> | `RawLyricLine[]` | Structured lyrics that can include word-by-word timing. See [Structured / word-by-word lyrics](#structured-lyric). |
+| `lrc` <Badge type="danger" text="Deprecated" /> | `string` | Lyrics file URL from the old protocol. Support varies by client. Use `rawLrc` instead. |
+
+Use only standard line-level LRC or plain text in `rawLrc`, `translation`, and `romanization`. Omit inline timestamps such as `<00:01.00>` and use `lines` for word-by-word timing.
 
 ::: warning
-On Android, MusicFree only reads `rawLrc` and `translation` from the result. If `rawLrc` is missing, the song is treated as having no lyrics.
+Older clients ignore `lines` and `romanization`. Older Android versions only read `rawLrc` and `translation` and treat a song as having no lyrics if `rawLrc` is missing. Returning `rawLrc` as a fallback is recommended even when you return `lines`.
 :::
 
 
@@ -720,8 +772,151 @@ module.exports = {
   async getLyric(musicItem) {
     return {
       rawLrc: "[00:00.00] First Lyric", // Lyrics as text
-      translation: "[00:00.00] 第一句歌词", // Lyrics as text
+      translation: "[00:00.00] 第一句歌词", // Translation as text
     };
+  },
+};
+```
+
+:::
+
+#### Structured / word-by-word lyrics (lines) <Badge type="tip" text="New" /> {#structured-lyric}
+
+Add `lines` to the result if your music source provides timing for individual characters or words, or if you want to identify different singers in a duet or mark background vocals.
+
+::: tip
+Android and desktop support structured lyrics starting with version `1.0.1`. Earlier versions ignore `lines` and display only line-level lyrics.
+:::
+
+Each element of the `lines` array is a `RawLyricLine`. It describes the time range of one sung phrase and contains the original lyrics, translation, and romanization for that phrase.
+
+| Key | Type | Description |
+| :-------------: | :-----------: | :---- |
+| `start` | `number` | **Required.** The start time of the line in milliseconds from the start of the track (0 ms). |
+| `end` | `number` | The end time of the line in milliseconds from the start of the track. Omit if unknown, even if you have the next line's `start`. |
+| `original` | `RawLyricText` | **Required.** Original lyrics. |
+| `translation` | `RawLyricText` | Translation. |
+| `romanization` | `RawLyricText` | Phonetic rendering, such as rōmaji or pinyin. Other scripts are also supported. |
+| `voice` | `string` | Singer identifier. Use any string, such as `"v1"` or `"v2"`. The client compares these values only to tell whether the same singer sang two lines. |
+| `isBackground` | `boolean` | Whether the line is a background vocal (harmonies or overlapping phrases). This field is independent of `voice`. The same singer can also have background lines. |
+
+All three text forms use `RawLyricText`, which accepts either of these formats.
+
+- A string containing the entire line without word-by-word timing.
+- A `RawLyricSegment[]` array of timed fragments for individual characters or words.
+
+Each fragment (`RawLyricSegment`) has these fields.
+
+| Key | Type | Description |
+| :-------------: | :-----------: | :---- |
+| `start` | `number` | **Required.** The fragment's start time in milliseconds from the start of the track, not an offset from the start of its line. |
+| `end` | `number` | The fragment's end time in milliseconds from the start of the track. Omit if unknown. |
+| `text` | `string` | **Required.** The fragment's text. Joining each fragment's `text` in order gives the whole line. The client adds no spaces or other separators between fragments. |
+
+##### Rules for plugins
+
+1. Return final times in **milliseconds** from the start of the track (0 ms). If the source lyrics include an offset such as `[offset:]`, apply it before returning the result.
+2. Every line must have `start` and `original`. Put untimed lyrics (plain text) in `rawLrc` only.
+3. Put fragments in reading order. Each fragment's `start` must be greater than or equal to the preceding fragment's `start`. If you can't preserve this order, merge adjacent fragments or return a string for the line.
+4. Each fragment's `start` must be within its line's time range. It must be at or after the line's `start` and at or before the line's `end`, if provided.
+5. Each character, including spaces and punctuation, must belong to exactly one fragment. A fragment can have a duration of 0.
+6. Lines can overlap or share the same `start`, as in duets, overlapping phrases, and background vocals. The client sorts by `start` and ignores the order of the array.
+7. You can include translations and romanization in individual lines or return top-level `translation` and `romanization` strings for the client to merge. See [How the client selects lyric sources](#lyric-source-selection).
+8. Return only JSON-serializable data. Leave out functions, `Date` objects, and class instances. Return consistent data for the same song because the client caches the result for a long time.
+9. If word-by-word data is unavailable, return line-level lyrics as usual without throwing an error.
+10. You can omit `rawLrc` if the client supports structured lyrics (see [Host capabilities](#env-capabilities)) and you return valid `lines`. **Returning `rawLrc` is still recommended** so older clients that ignore `lines` can display lyrics.
+
+The client ignores unknown fields. Future versions of the protocol will only add optional fields and will preserve the meaning of existing fields.
+
+##### How the client selects lyric sources {#lyric-source-selection}
+
+When a plugin returns both `lines` and top-level strings, the client selects which data to use as follows.
+
+1. **Original lyrics.** If `lines` contains at least one valid line, the client takes all original lyrics from `lines` and ignores the top-level `rawLrc`.
+2. **Translation and romanization.** The client applies the same rules to each field independently. The following rules use translation as the example.
+   - If any line in `lines` has a `translation`, the client uses only translations inside `lines` and ignores the top-level `translation`.
+   - If no line in `lines` has a `translation`, the client merges the top-level `translation` into `lines`.
+     - For timestamped `translation`, the client matches each line to the closest translation within 300 ms. Each translation can match at most one line. Unmatched lines have no translation.
+     - For plain-text `translation`, the client matches lines by line number.
+     - The client skips background lines (`isBackground` is `true`) when merging.
+3. If `lines` is missing, isn't an array, is empty, or contains no valid lines, the client uses line-level lyrics from `rawLrc`, `translation`, and `romanization`. **Plugins that return only `rawLrc` and/or `translation` behave exactly as before.**
+
+::: tip
+- For each kind of text (translation or romanization), either include it in every line that needs it or provide it entirely in the top-level string. A single line with that field makes the client ignore the corresponding top-level string, so that string won't fill in missing lines.
+- User settings have no effect on which data the client selects. The client decides whether to show translations and romanization, how word-by-word highlighting looks, and how to display background vocals and singers. These details can vary by platform and version.
+:::
+
+##### How the client handles invalid data
+
+The client makes no attempt to repair invalid data. It falls back from timed fragments to a whole-line string, then drops the affected text, then drops the line, and finally discards the entire `lines` array.
+
+| Case | What the client does |
+| :---- | :---- |
+| `lines` isn't an array, has more than 3000 lines, or contains no valid lines | Discards `lines` and uses line-level lyrics |
+| A line's `start` isn't a nonnegative number, or `original` has no displayable text | Drops the line |
+| A fragment has invalid timing, such as a `start` before the line's `start`, after the line's `end`, or before the previous fragment's `start` | Joins the fragments into a string, so that text loses word-by-word timing |
+| A text value is neither a string nor an array, contains more than 300 fragments, or has a fragment whose `text` isn't a string | Drops that text. If it was `original`, drops the whole line. |
+| `end` isn't a number or is less than `start` | Treats `end` as omitted |
+| A time has a fractional part | Rounds to the nearest whole millisecond |
+
+##### Host capabilities (env.capabilities) <Badge type="tip" text="New" /> {#env-capabilities}
+
+Use `env.capabilities` on the global `env` variable to check which features the host (the client running the plugin) supports. On clients that support structured lyrics, `env.capabilities.structuredLyric` is `true`.
+
+```typescript
+interface PluginEnv {
+  // ...getUserVariables and other fields
+
+  /** Host capabilities */
+  capabilities?: {
+    /** Whether the client reads lines returned by getLyric */
+    readonly structuredLyric?: boolean;
+  };
+}
+```
+
+- `env.capabilities` is static and read-only. Its value depends on the client version, stays the same across calls, and is **independent of all user settings**. For example, `structuredLyric` stays `true` if the user turns off translations or romanization.
+- **A missing capability means the feature is unsupported.** Older clients omit `env.capabilities` entirely. Treat either a missing object or a missing entry as lack of support. Use optional chaining with `env.capabilities?.structuredLyric === true` to account for both.
+- This check is optional. It mainly helps avoid the cost of fetching word-by-word data on unsupported clients, for example by saving a request. Returning `lines` every time without the check also gives correct results.
+
+::: details 🌰 Example
+Return word-by-word lyrics on clients that support structured lyrics, with `rawLrc` as a fallback.
+
+```javascript
+module.exports = {
+  // ...
+
+  async getLyric(musicItem) {
+    // Line-level lyrics work on all client versions. We recommend always returning them.
+    const result = {
+      rawLrc: "[00:01.00]你好 世界\n[00:05.00]再见",
+      translation: "[00:01.00]Hello world\n[00:05.00]Goodbye",
+    };
+
+    // Fetch or assemble word-by-word data if the client supports structured lyrics.
+    if (env.capabilities?.structuredLyric === true) {
+      result.lines = [
+        {
+          start: 1000,
+          end: 4000,
+          // Join the fragments' text to get the full line. Include each space in a fragment.
+          original: [
+            { start: 1000, end: 1500, text: "你" },
+            { start: 1500, end: 2200, text: "好 " },
+            { start: 2200, end: 3000, text: "世" },
+            { start: 3000, end: 4000, text: "界" },
+          ],
+        },
+        {
+          start: 5000,
+          // Return a string for a line without word-by-word data.
+          original: "再见",
+        },
+      ];
+      // With no per-line translation, the client merges the top-level translation into the lines by timestamp.
+    }
+
+    return result;
   },
 };
 ```
