@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitepress";
 
 import { locales, searchLocales, transformHead, transformPageData, zhTWPlugin } from "./i18n/locales.ts";
+import { LOCALE_REDIRECT_SCRIPT } from "./i18n/redirect.mjs";
 import { zhCN } from "./i18n/zh-CN.ts";
 
 // https://vitepress.dev/reference/site-config
@@ -44,6 +45,8 @@ export default defineConfig({
     },
   },
   head: [
+    // 按浏览器语言跳到对应语言版本，放在最前面，跳转前不加载统计和广告脚本
+    ["script", {}, LOCALE_REDIRECT_SCRIPT],
     [
       "script",
       {
