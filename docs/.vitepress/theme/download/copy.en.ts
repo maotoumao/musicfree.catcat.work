@@ -61,6 +61,7 @@ export const copyEn: typeof copy = {
     'windows-x64-legacy-portable': 'Windows 7 / 8 / 8.1 portable (extract and run)',
     'macos-arm64-dmg': 'macOS (Apple M-series)',
     'macos-x64-dmg': 'macOS (Intel)',
+    'macos-x64-legacy-dmg': 'macOS 10.13–12 legacy (Intel)',
     'linux-x64-deb': 'Linux x64 (amd64) · deb (Debian, Ubuntu, etc.)',
     'linux-x64-rpm': 'Linux x64 (amd64) · rpm (Fedora, openSUSE, etc.)',
     'linux-arm64-deb': 'Linux ARM64 · deb (Debian, Ubuntu, etc.)',
