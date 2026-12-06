@@ -106,7 +106,7 @@ During installation, MusicFree first checks whether a plugin with the same name 
 
 Next, MusicFree compares the `version` values. If the installed plugin has a higher version number than the one you're installing, installation fails.
 
-Version numbers follow a format like `1.2.3`. MusicFree compares the parts from left to right, so `1.2.4 > 1.2.3` and `2.0.0 > 1.99.99`. **To install an older version, first uninstall the newer version.** You can also skip this check by enabling **Let older plugins replace newer ones** on Android or **Skip plugin version check** on desktop.
+Version numbers follow a format like `1.2.3`. MusicFree compares the parts from left to right, so `1.2.4 > 1.2.3` and `2.0.0 > 1.99.99`. **To install an older version, first uninstall the newer version.** You can also skip this check by enabling **Let older plugins replace newer ones** on Android or **Skip version check** on desktop.
 
 If those checks pass, MusicFree installs the plugin by writing a `js` file to the plugin folder. To avoid conflicts, Android uses a hash of the plugin contents as the filename, while desktop **generates the filename at random**.
 

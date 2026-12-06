@@ -26,7 +26,7 @@ The same reason applies here. Check these cases as well:
 
 1. If playback stops after one song while the mobile app is in the background, check whether background activity is allowed in your system settings.
 
-2. If playback pauses on a particular song, the song may be unavailable and **Stop playback when a song fails** may be enabled on Android, or **On Playback Failure** may be set to **Pause Playback** on desktop.
+2. If playback pauses on a particular song, the song may be unavailable and **Stop playback when a song fails** may be enabled on Android, or **When playback fails** may be set to **Pause playback** on desktop.
 
 3. If neither of those explains it, the song's music source URL may be a dead link. Playback pauses automatically in that case.
 
@@ -51,7 +51,7 @@ If the URL is correct and points to a MusicFree plugin, a network error may be t
 
 ## Can I change the names of downloaded files?
 
-On desktop, go to **Settings** → **Downloads** → **Filename Format** to change how downloaded files are named.
+On desktop, go to **Settings** → **Download** → **File name format** to change how downloaded files are named.
 
 Android does not currently support changing the format. It uses “Song title - Artist”.
 

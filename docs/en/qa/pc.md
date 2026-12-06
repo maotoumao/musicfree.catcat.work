@@ -19,7 +19,7 @@ Avoid switching between the two builds when installing, as you may lose data.
 
 ## How do I install theme packs?
 
-Newer versions have a built-in theme marketplace. Go to **Theme Gallery** → **Theme Marketplace** and select a theme to install.
+Newer versions have a built-in theme marketplace. Go to **Theme Store** → **Theme Marketplace** and select a theme to install.
 
 For local theme packs, see [Install theme packs](/en/usage/pc/install-theme).
 

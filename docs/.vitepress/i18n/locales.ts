@@ -81,7 +81,7 @@ function gitTimestamp(file: string): number {
 /** 繁体页面不在 git 里，「最近更新」取对应简体原文的提交时间 */
 export function transformPageData(pageData: PageData, { siteConfig }: { siteConfig: SiteConfig }) {
   const { locale, base } = stripLocale(pageData.relativePath);
-  if (locale === 'zh-TW' && siteConfig.site.lastUpdated !== false) {
+  if (locale === 'zh-TW' && siteConfig.lastUpdated) {
     return { lastUpdated: gitTimestamp(path.join(siteConfig.srcDir, base)) };
   }
 }

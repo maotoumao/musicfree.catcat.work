@@ -15,9 +15,9 @@ Older theme packs come as folders. If you're using `0.0.1-alpha.0` or earlier, e
 
 ## Installation steps
 
-1. Click **Theme Gallery** in the bottom-left corner of the main window.
+1. Click **Theme Store** in the bottom-left corner of the main window.
 
-2. Switch to **Local Themes** and click **Install Theme** in the top-right corner.
+2. Switch to **Local Theme** and click **Install Theme** in the top-right corner.
 
 3. Select the theme pack you want to install.
 
@@ -25,7 +25,7 @@ Older theme packs come as folders. If you're using `0.0.1-alpha.0` or earlier, e
 
 Example theme pack repository: https://github.com/maotoumao/MusicFreeThemePacks
 
-Newer versions have a built-in theme marketplace. To download a theme, go to **Theme Gallery** → **Theme Marketplace**.
+Newer versions have a built-in theme marketplace. To download a theme, go to **Theme Store** → **Theme Marketplace**.
 
 
 #### Lanzou Cloud

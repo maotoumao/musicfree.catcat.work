@@ -12,9 +12,9 @@ On desktop, you can install plugins using either method below, just as on Androi
 
 ## Install from a URL
 
-1. Click **Plugin Manager** in the bottom-left corner of the main window.
+1. Click **Plugin Management** in the bottom-left corner of the main window.
 
-2. Click **Install Plugin** in the top-right corner and switch to **URL**.
+2. Click **Install Plugin** in the top-right corner and switch to **Network URL**.
 
 3. Enter the plugin URL. It must end in `.json` or `.js`.
 
@@ -26,7 +26,7 @@ https://gitee.com/maotoumao/MusicFreePlugins/raw/master/plugins.json
 
 ## Install from a local file
 
-1. Click **Plugin Manager** in the bottom-left corner of the main window.
+1. Click **Plugin Management** in the bottom-left corner of the main window.
 
 2. Click **Install Plugin** in the top-right corner and switch to **Local Install**.
 
@@ -37,6 +37,6 @@ https://gitee.com/maotoumao/MusicFreePlugins/raw/master/plugins.json
 
 Use the same URL for a subscription as you would to install a plugin from the web.
 
-On the **Plugin Manager** page, click **Subscription Settings** in the top-right corner to add a subscription.
+On the **Plugin Management** page, click **Subscription Settings** in the top-right corner to add a subscription.
 
 After you add a subscription URL, click **Update All** in **Subscription Settings** to update all plugins from the subscription.

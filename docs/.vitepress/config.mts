@@ -10,6 +10,8 @@ export default defineConfig({
   description: zhCN.description,
   lang: zhCN.lang,
   locales,
+  // 显式开启：themeConfig.lastUpdated 挪进各语言后，VitePress 不会再据此推断开启
+  lastUpdated: true,
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     // 导航、侧边栏、页脚等随语言变化的部分见 i18n/（各语言 themeConfig 覆盖这里的同名字段）

@@ -9,6 +9,35 @@ export const ZH_TW_PREFIX = '/zh-TW';
 /** 简体 → 繁体（台湾用语，含词汇转换，如「软件」→「軟體」） */
 const cn2twp = OpenCC.Converter({ from: 'cn', to: 'twp' });
 
+/**
+ * 不按 OpenCC 转换的词：文档里写的界面名要和两端 App 繁体界面（手机 src/i18n/locales/zh-TW.json、
+ * 桌面 res/lang/zh-TW.json）一字不差，否则用户照着找不到按钮；另有几处 OpenCC 的误转。长词在前。
+ */
+const OVERRIDES = [
+  ['忽略插件的应用版本要求', '忽略插件的應用程式版本要求'],
+  ['【设置】-【下载】-【文件名格式】', '【設置】-【下載】-【文件名格式】'], // 桌面的设置路径（手机是「設定」）
+  ['从网络地址安装', '從網路位址安裝'],
+  ['从本地文件安装', '從本機檔案安裝'],
+  ['一只猫头猫', '一只猫头猫'], // 公众号名
+  ['插件', '插件'], // 两端 App 都写「插件」，OpenCC 会转成「外掛」
+  ['权限', '權限'], // OpenCC 误转为「許可權」
+  ['扩展', '擴充'], // OpenCC 误转为「擴充套件」
+  ['实例', '實例'], // OpenCC 误转为「例項」
+  ['全局', '全域'], // OpenCC 误转为「全域性」
+];
+const OVERRIDE_PATTERN = new RegExp(OVERRIDES.map(([from]) => from.replace(/[[\]]/g, '\\$&')).join('|'), 'g');
+const OVERRIDE_TO = new Map(OVERRIDES);
+
+/** 保留词先换成私用区占位符（OpenCC 不认识、原样输出），转换后再换回 */
+function convertSegment(text) {
+  const kept = [];
+  const masked = text.replace(OVERRIDE_PATTERN, from => {
+    kept.push(OVERRIDE_TO.get(from));
+    return String.fromCharCode(0xe000 + kept.length - 1);
+  });
+  return cn2twp(masked).replace(/[-]/g, ch => kept[ch.charCodeAt(0) - 0xe000] ?? ch);
+}
+
 /** 外链里可能带中文（如锚点），转换后会指向别处，原样保留 */
 const EXTERNAL_URL = /https?:\/\/[^\s)"'<>`]+/g;
 
@@ -16,10 +45,10 @@ export function toTraditional(text) {
   let out = '';
   let last = 0;
   for (const m of text.matchAll(EXTERNAL_URL)) {
-    out += cn2twp(text.slice(last, m.index)) + m[0];
+    out += convertSegment(text.slice(last, m.index)) + m[0];
     last = m.index + m[0].length;
   }
-  return out + cn2twp(text.slice(last));
+  return out + convertSegment(text.slice(last));
 }
 
 /** 不是页面的站内路径：静态资源目录，或带非页面扩展名的文件（/ads.txt、/favicon.ico） */

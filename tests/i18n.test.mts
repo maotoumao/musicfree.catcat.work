@@ -18,9 +18,17 @@ import { localized, withFallback } from '../docs/.vitepress/theme/i18n.ts';
 const themeDir = fileURLToPath(new URL('../docs/.vitepress/theme/', import.meta.url));
 
 test('简体转繁体用台湾用语，外链原样保留', () => {
-  assert.equal(toTraditional('下载插件和软件'), '下載外掛和軟體');
+  assert.equal(toTraditional('下载歌曲和软件'), '下載歌曲和軟體');
   assert.equal(toTraditional('见 https://example.com/下载?q=软件 说明'), '見 https://example.com/下载?q=软件 說明');
   assert.equal(toTraditional('MusicFree 1.0'), 'MusicFree 1.0');
+});
+
+test('界面名与 App 繁体界面一致，不按 OpenCC 词汇转换', () => {
+  assert.equal(toTraditional('打开【插件管理】，点击【从网络地址安装】或【从本地文件安装】'), '開啟【插件管理】，點選【從網路位址安裝】或【從本機檔案安裝】');
+  assert.equal(toTraditional('【权限】'), '【權限】');
+  assert.equal(toTraditional('【设置】-【下载】-【文件名格式】'), '【設置】-【下載】-【文件名格式】');
+  assert.equal(toTraditional('插件实例可以扩展全局字段'), '插件實例可以擴充全域欄位');
+  assert.equal(toTraditional('关注公众号「一只猫头猫」'), '關注公眾號「一只猫头猫」');
 });
 
 test('站内页面链接加 /zh-TW 前缀，其余不变', () => {
@@ -96,7 +104,7 @@ test('Markdown 转繁体：正文链接改写，代码、图片、外链不改�
     '    - text: 下載',
     '      link: /zh-TW/download',
     '    - link: https://github.com/maotoumao',
-    "next: '安卓版-如何安裝外掛'",
+    "next: '安卓版-如何安裝插件'",
     '---',
   ]);
   assert.equal(out[11], "import A from '../.vitepress/theme/A.vue'");
@@ -108,7 +116,7 @@ test('Markdown 转繁体：正文链接改写，代码、图片、外链不改�
   assert.equal(out[19], '![圖](/public/img/a.png) <img src="/img/b.png" /> <a href="/zh-TW/qa/common">常見問題</a>');
   assert.equal(out[20], '[外鏈](https://example.com/下载) 行內 `[x](/usage/x)` 程式碼');
   assert.equal(out[21], '[ref]: /zh-TW/usage/problems');
-  assert.equal(out[24], '// 外掛示例 /usage/mobile/install');
+  assert.equal(out[24], '// 插件示例 /usage/mobile/install');
   assert.equal(out[25], "fetch('/download')");
   assert.equal(out[29], '[x](/qa/pc)');
   assert.equal(out[31], '結尾 [相對](./install-plugin)');
@@ -135,7 +143,7 @@ test('主题配置转繁体：文字转换，站内 link / base / sidebar 键加
   ]);
   assert.deepEqual(out.sidebar, {
     '/zh-TW/usage/': [
-      { text: '安卓版', base: '/zh-TW/usage/', collapsed: false, items: [{ text: '如何安裝外掛', link: 'mobile/install-plugin' }] },
+      { text: '安卓版', base: '/zh-TW/usage/', collapsed: false, items: [{ text: '如何安裝插件', link: 'mobile/install-plugin' }] },
     ],
   });
   assert.equal(out.footer.copyright, "@<a href='https://github.com/maotoumao'>貓頭貓</a>");
