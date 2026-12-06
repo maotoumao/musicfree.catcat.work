@@ -1,0 +1,65 @@
+---
+outline: deep
+---
+
+# FAQ – General
+
+## Why can't I find a particular song? Does MusicFree support VIP tracks?
+
+🙅‍ MusicFree itself **has no concept of VIP tracks**. Search behavior depends on **how the plugin implements it**. If you're using an example plugin, see the [example plugins disclaimer](https://github.com/maotoumao/MusicFreePlugins).
+
+> These plugins are examples. They use publicly available APIs and filter out all VIP, paid, and preview tracks. Use them only for learning and reference, keep your use lawful and reasonable, and avoid any commercial use.<br /> **The example plugin repository has no plans to add anything that bypasses these restrictions.**
+
+## Why can't some plugins import playlists or individual tracks?
+
+For the same reason as above.
+
+## Why are some songs missing when I import a playlist or an individual track?
+
+For the same reason as above.
+
+## Why won't a song play, or why does it play only in part?
+
+**It's usually a plugin issue. Ask the plugin author to fix it.**
+
+The same reason applies here. Check these cases as well:
+
+1. If playback stops after one song while the mobile app is in the background, check whether background activity is allowed in your system settings.
+
+2. If playback pauses on a particular song, the song may be unavailable and **Stop playback when a song fails** may be enabled on Android, or **On Playback Failure** may be set to **Pause Playback** on desktop.
+
+3. If neither of those explains it, the song's music source URL may be a dead link. Playback pauses automatically in that case.
+
+4. If a song consistently plays only in part, it's probably a VIP preview track that the plugin failed to filter out.
+
+5. If a song occasionally plays only a small part, the music source URL returned by the plugin may expire. Try playing the song again.
+
+## Why do different audio qualities sound the same, or why can't I switch between them?
+
+The same reasoning applies. The plugin determines which audio qualities are available. If a quality is missing, the app automatically substitutes a higher or lower one according to your settings.
+
+## Can MusicFree support a particular audio quality?
+
+The plugin determines which audio qualities are available. MusicFree defines four quality levels, and each plugin chooses which ones to support.
+
+
+## Why does plugin installation fail?
+
+When installing from a URL, enter a **link ending in `.json` or `.js`**, rather than pasting JSON. For a plugin hosted on GitHub, use the raw file URL instead of the link to the file's GitHub page.
+
+If the URL is correct and points to a MusicFree plugin, a network error may be the cause. Try again later, or download the plugin and install it from a local file.
+
+## Can I change the names of downloaded files?
+
+On desktop, go to **Settings** → **Downloads** → **Filename Format** to change how downloaded files are named.
+
+Android does not currently support changing the format. It uses “Song title - Artist”.
+
+## Does MusicFree plan to charge or add ads?
+
+There are no such plans, now or in the future. A GitHub star is enough 😈
+
+
+## Is MusicFree on app stores affiliated with this project?
+
+No. The project publishes releases only on GitHub and through the Yizhi Maotoumao WeChat Official Account.
