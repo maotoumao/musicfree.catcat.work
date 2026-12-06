@@ -21,7 +21,7 @@ Use the skill at https://github.com/maotoumao/musicfree-skills with any IDE that
 
 # Example
 
-The screenshot below shows a test in Trae using GLM4.7 (Claude Opus 4.6 works better):
+The screenshot below shows a test in Trae:
 
 ![freesound](/public/img/develop-with-ai.png)
 
