@@ -21,7 +21,7 @@ AI 的理解能力和编程能力已经非常强大了，我们可以借助 AI �
 
 # 例子
 
-下图是在 trae 上用 GLM4.7 进行的测试（claude Opus 4.6效果会更好）：
+下图是在 Trae 里做的一次测试：
 
 ![freesound](/public/img/develop-with-ai.png)
 
