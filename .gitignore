@@ -1,3 +1,5 @@
 docs/.vitepress/dist
 docs/.vitepress/cache
 node_modules/
+# 繁体页面由 scripts/gen-zh-tw.mjs 从简体自动生成
+docs/zh-TW/

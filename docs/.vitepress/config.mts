@@ -1,138 +1,19 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitepress";
+
+import { locales, searchLocales, transformHead, transformPageData, zhTWPlugin } from "./i18n/locales.ts";
+import { zhCN } from "./i18n/zh-CN.ts";
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: "MusicFree",
-  description: "MusicFree —— 一个插件化、定制化、无广告的音乐播放器。",
-  lang: "zh-cn",
+  title: zhCN.title,
+  description: zhCN.description,
+  lang: zhCN.lang,
+  locales,
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
-    nav: [
-      { text: "下载", link: "/download" },
-      { text: "使用指南", link: "/usage/mobile/install" },
-      { text: "插件开发", link: "/plugin/introduction" },
-      { text: "常见问题", link: "/qa/common" },
-      {
-        text: "更新日志",
-        items: [
-          {
-            text: "安卓版",
-            link: "https://github.com/maotoumao/MusicFree/blob/master/changelog.md",
-          },
-          {
-            text: "桌面版",
-            link: "https://github.com/maotoumao/MusicFreeDesktop/blob/master/changelog.md",
-          },
-        ],
-      },
-      {
-        text: "😈我要进群",
-        items: [{
-          text: "微信公众号",
-          link: "/img/wechat_channel.jpg"
-        }, {
-          text: "QQ频道",
-           link: "https://pd.qq.com/s/e7od7dpgu"
-        }]
-      },
-      // {
-      //   text: "💫国内镜像",
-      //   link: "https://musicfree.gitee.io",
-      // },
-    ],
+    // 导航、侧边栏、页脚等随语言变化的部分见 i18n/（各语言 themeConfig 覆盖这里的同名字段）
     logo: "/img/logo.png",
-    sidebar: {
-      "/usage/": [
-        {
-          collapsed: false,
-          text: "安卓版",
-          base: "/usage/",
-          items: [
-            {
-              text: "如何安装应用",
-              link: "mobile/install",
-            },
-            {
-              text: "如何安装插件",
-              link: "mobile/install-plugin",
-            },
-          ],
-        },
-        {
-          collapsed: false,
-          text: "桌面版",
-          base: "/usage/",
-          items: [
-            {
-              text: "如何安装应用",
-              link: "pc/install",
-            },
-            {
-              text: "如何安装插件",
-              link: "pc/install-plugin",
-            },
-            {
-              text: "如何安装主题包",
-              link: "pc/install-theme",
-            },
-          ],
-        },
-        {
-          text: "❓遇到问题了",
-          link: "/usage/problems",
-        },
-      ],
-      "/plugin/": [
-        {
-          text: "插件机制简介",
-          link: "/plugin/introduction",
-        },
-        {
-          text: "基本媒体类型",
-          link: "/plugin/basic-type",
-        },
-        {
-          text: "插件协议",
-          link: "/plugin/protocol",
-        },
-        {
-          text: "举个栗子",
-          link: "/plugin/how-to-develop",
-        },
-        {
-          text: "🔥用 AI 开发 MusicFree 插件",
-          link: "/plugin/how-to-develop-with-ai",
-        },
-        {
-          text: "内置的 npm 包",
-          link: "/plugin/internal-pkgs",
-        },
-        {
-          text: "注意事项",
-          link: "/plugin/caution",
-        },
-      ],
-      "/qa/": [
-        {
-          text: "常见问题 - 共有问题",
-          link: "/qa/common",
-        },
-        {
-          text: "常见问题 - PC 版",
-          link: "/qa/pc",
-        },
-        {
-          text: "常见问题 - 安卓版",
-          link: "/qa/mobile",
-        },
-      ],
-    },
-    footer: {
-      copyright:
-        "Copyright © 2022-present @<a href='https://github.com/maotoumao'>猫头猫</a>",
-      message: "代码基于 AGPL 协议开源，仅供学习参考使用。",
-    },
-    returnToTopLabel: "返回顶部",
     socialLinks: [
       { icon: "github", link: "https://github.com/maotoumao" },
       {
@@ -148,16 +29,6 @@ export default defineConfig({
         link: "https://www.xiaohongshu.com/user/profile/5ce6085200000000050213a6?xhsshare=CopyLink&appuid=5ce6085200000000050213a6&apptime=1718544975&share_id=f5b58bfbc22d4ecfae0632b4f436a30e",
       },
     ],
-    lastUpdated: {
-      formatOptions: {
-        dateStyle: "short",
-      },
-      text: "最近更新",
-    },
-    editLink: {
-      pattern:
-        "https://github.com/maotoumao/musicfree.catcat.work/edit/master/docs/:path",
-    },
     search: {
       provider: "algolia",
       options: {
@@ -165,9 +36,11 @@ export default defineConfig({
         apiKey: "8db476f936633af2908717789658045a",
         insights: true,
         indexName: "musicfree-upup",
-        placeholder: "输入要搜索的内容..."
+        placeholder: zhCN.searchPlaceholder,
+        locales: searchLocales,
       },
-    },  },
+    },
+  },
   head: [
     [
       "script",
@@ -217,4 +90,9 @@ export default defineConfig({
     ],
   ],
   assetsDir: "static",
+  transformPageData,
+  transformHead,
+  vite: {
+    plugins: [zhTWPlugin(fileURLToPath(new URL("..", import.meta.url)))],
+  },
 });
