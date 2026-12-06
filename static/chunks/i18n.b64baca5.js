@@ -1,0 +1,1 @@
+function u(t){return typeof t=="object"&&t!==null&&!Array.isArray(t)}function y(t,n){if(u(t)){const o=u(n)?n:{},f={};for(const c of Object.keys(t))f[c]=y(t[c],o[c]);return f}return typeof t=="string"?typeof n=="string"&&n.trim()?n:t:typeof n==typeof t?n:t}function i(t,n){const o=t==="zh-TW"?n.zhTW:t==="en"?n.en:void 0;return o===void 0?n.zhCN:y(n.zhCN,o)}export{i as l};
