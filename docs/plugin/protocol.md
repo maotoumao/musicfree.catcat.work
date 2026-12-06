@@ -307,6 +307,10 @@ module.exports = {
 
 定义后，插件中可通过 `env.getUserVariables()` 获取用户输入的值。
 
+::: tip
+`env` 是客户端注入给插件的全局变量。除了 `env.getUserVariables()`，还可以通过 `env.capabilities` 判断客户端支持哪些能力，详见 [宿主能力 (env.capabilities)](#env-capabilities)。
+:::
+
 ::: details 🌰 举个例子：
 
 在插件中以如下方式定义：
@@ -673,12 +677,55 @@ module.exports = {
 
 获取歌词，可省略。切换歌曲时会调用；搜索的歌词也会调用此函数获取具体歌词内容。
 
+歌词有两种返回方式，可以同时使用：
+
+- **行级歌词**：`rawLrc`、`translation`、`romanization` 三个字符串，内容是标准的行级 LRC 或纯文本。所有版本的客户端都能显示。
+- **结构化歌词** <Badge type="tip" text="新增" />：`lines` 数组，可以携带逐字时间、译文、音译、演唱者、背景人声等信息，详见下文 [结构化 / 逐字歌词](#structured-lyric)。
+
 ::: details 函数签名
 
-```javascript
+```typescript
 interface ILyricSource {
-  rawLrc?: string; // 文本格式的歌词
-  translation?: string; // 文本格式的翻译
+  /** 原文：标准行级 LRC 或纯文本 */
+  rawLrc?: string;
+  /** 译文：标准行级 LRC 或纯文本 */
+  translation?: string;
+  /** 音译：标准行级 LRC 或纯文本（新增） */
+  romanization?: string;
+  /** 结构化歌词（新增）。有效时优先读取 */
+  lines?: RawLyricLine[];
+  /** @deprecated 旧协议的歌词 URL，请改用 rawLrc */
+  lrc?: string;
+}
+
+/** 一行：一次演唱的时间区间，以及这句话的各种写法 */
+interface RawLyricLine {
+  /** 开始时刻，毫秒，从曲目开头算起。必填 */
+  start: number;
+  /** 结束时刻，毫秒，从曲目开头算起。不知道就不填 */
+  end?: number;
+  /** 原文。必填 */
+  original: RawLyricText;
+  /** 译文 */
+  translation?: RawLyricText;
+  /** 音译（不限于拉丁字母） */
+  romanization?: RawLyricText;
+  /** 演唱者标识：不透明字符串，只表示「相同 / 不同」 */
+  voice?: string;
+  /** 是否为背景人声（和声、叠句） */
+  isBackground?: boolean;
+}
+
+/** 一段文本：整串字符串，或一组带时间的片段。原文、译文、音译共用 */
+type RawLyricText = string | RawLyricSegment[];
+
+interface RawLyricSegment {
+  /** 开始时刻，毫秒，从曲目开头算起 */
+  start: number;
+  /** 结束时刻，毫秒，从曲目开头算起。不知道就不填 */
+  end?: number;
+  /** 这一段文字。各片段按顺序直接拼接就是完整文本 */
+  text: string;
 }
 
 // 获取歌词函数签名
@@ -702,11 +749,16 @@ type getLyric = (musicItem: IMusicItem) => Promise<ILyricSource | null>;
 返回值是个 `Promise` 对象，其内容键值类型如下：
 | 键名 | 类型 | 说明 |
 | :-------------: | :-----------: | :---- |
-| `rawLrc`| `string` | 带时间戳的文本格式的歌词文件，如 `[00:00.00] First Lyric` |
-| `translation`| `string` | 带时间戳的文本格式的翻译文件，如 `[00:00.00] 第一句歌词` |
+| `rawLrc`| `string` | 原文。带时间戳的文本格式的歌词文件，如 `[00:00.00] First Lyric`；也可以是不带时间戳的纯文本 |
+| `translation`| `string` | 译文。带时间戳的文本格式的翻译文件，如 `[00:00.00] 第一句歌词`；也可以是不带时间戳的纯文本 |
+| `romanization` <Badge type="tip" text="新增" /> | `string` | 音译（如罗马音、拼音）。格式与 `translation` 相同 |
+| `lines` <Badge type="tip" text="新增" /> | `RawLyricLine[]` | 结构化歌词，可以携带逐字时间。详见 [结构化 / 逐字歌词](#structured-lyric) |
+| `lrc` <Badge type="danger" text="已废弃" /> | `string` | 旧协议遗留的歌词文件 URL，不保证各端都会读取，请改用 `rawLrc` |
+
+`rawLrc`、`translation`、`romanization` 只能是标准的行级 LRC 或纯文本，不要带行内时间标记（如 `<00:01.00>`）或其他格式；逐字时间请通过 `lines` 返回。
 
 ::: warning
-安卓版只会读取返回值中的 `rawLrc` 和 `translation`，没有 `rawLrc` 时会被认为没有歌词。
+旧版本的客户端不认识 `lines` 和 `romanization`，其中安卓版只会读取返回值中的 `rawLrc` 和 `translation`，没有 `rawLrc` 时会被认为没有歌词。因此即使返回了 `lines`，也建议同时返回 `rawLrc` 兜底。
 :::
 
 
@@ -720,8 +772,151 @@ module.exports = {
   async getLyric(musicItem) {
     return {
       rawLrc: "[00:00.00] First Lyric", // 文本格式的歌词
-      translation: "[00:00.00] 第一句歌词", // 文本格式的歌词
+      translation: "[00:00.00] 第一句歌词", // 文本格式的翻译
     };
+  },
+};
+```
+
+:::
+
+#### 结构化 / 逐字歌词 (lines) <Badge type="tip" text="新增" /> {#structured-lyric}
+
+如果音源能提供逐字时间（每个字或每个词什么时候唱），或者想区分对唱的演唱者、标出背景人声，可以在返回值里加上 `lines`。
+
+::: tip
+安卓版和桌面版均从 `1.0.1` 版本开始支持结构化歌词。更早的版本会忽略 `lines`，只显示行级歌词。
+:::
+
+`lines` 是一个数组，每一项（`RawLyricLine`）表示一行歌词，即一次演唱的时间区间，以及这句话的原文、译文、音译：
+
+| 键名 | 类型 | 说明 |
+| :-------------: | :-----------: | :---- |
+| `start` | `number` | **必填**。这一行开始的时刻，单位毫秒，从曲目开头（0 ms）算起 |
+| `end` | `number` | 这一行结束的时刻，单位毫秒，从曲目开头算起。不知道就不填，不要拿下一行的 `start` 凑 |
+| `original` | `RawLyricText` | **必填**。原文 |
+| `translation` | `RawLyricText` | 译文 |
+| `romanization` | `RawLyricText` | 音译，如罗马音、拼音；不限于拉丁字母 |
+| `voice` | `string` | 演唱者标识。可以是任意字符串（如 `"v1"`、`"v2"`），客户端不关心具体内容，只用它判断两行是不是同一个人唱的 |
+| `isBackground` | `boolean` | 这一行是否为背景人声（和声、叠句）。和 `voice` 互不影响：同一个演唱者也可以有背景行 |
+
+原文、译文、音译的类型都是 `RawLyricText`，有两种写法：
+
+- 字符串：整行文字，没有逐字时间；
+- `RawLyricSegment[]`：一组带时间的片段，用来表示逐字（或逐词）时间。
+
+每个片段（`RawLyricSegment`）的键值如下：
+
+| 键名 | 类型 | 说明 |
+| :-------------: | :-----------: | :---- |
+| `start` | `number` | **必填**。这个片段开始的时刻，单位毫秒，从曲目开头算起（不是相对所在行的偏移） |
+| `end` | `number` | 这个片段结束的时刻，单位毫秒，从曲目开头算起。不知道就不填 |
+| `text` | `string` | **必填**。这个片段的文字。各片段的 `text` 按顺序直接拼接就是完整的一行，客户端不会在片段之间插入空格或其他分隔符 |
+
+##### 插件需要遵守的规则
+
+1. 所有时间都是 **毫秒**，从曲目 0 ms 起算，而且是最终值。如果音源的歌词带有 `[offset:]` 之类的偏移，需要插件先算进去。
+2. 每一行必须有 `start` 和 `original`。没有时间轴的歌词（纯文本）不要放进 `lines`，只放在 `rawLrc` 里。
+3. 片段按阅读顺序排列，后一个片段的 `start` 不能比前一个小。做不到时可以合并相邻片段，或者这一行直接给字符串。
+4. 片段的 `start` 必须落在所在行的时间区间内（不早于行的 `start`；行有 `end` 时不晚于行的 `end`）。
+5. 每个字符（包括空格和标点）恰好属于一个片段，不重复也不遗漏。片段的时长可以为 0。
+6. 行与行可以在时间上重叠，`start` 也可以相同（对唱、叠句、背景人声）。数组的顺序不代表任何含义，客户端会按 `start` 排序。
+7. 译文、音译可以写在每一行里，也可以放在顶层的 `translation` / `romanization` 字符串里由客户端合并，规则见 [客户端如何选用这些数据](#lyric-source-selection)。
+8. 只返回可以 JSON 序列化的纯数据（不要有函数、`Date`、类实例等）。同一首歌每次返回的内容应当一致，因为结果会被长期缓存。
+9. 拿不到逐字数据时，照常返回行级歌词，不要抛出异常。
+10. 客户端支持结构化歌词（见 [宿主能力](#env-capabilities)）且返回了有效的 `lines` 时，`rawLrc` 可以省略。但仍然 **建议同时返回 `rawLrc`**，否则不认识 `lines` 的旧版本客户端会显示无歌词。
+
+客户端会忽略它不认识的字段，后续协议只会新增可选字段，不会改变已有字段的含义。
+
+##### 客户端如何选用这些数据 {#lyric-source-selection}
+
+插件同时返回了 `lines` 和顶层的字符串时，客户端按下面的规则决定用哪一份：
+
+1. **原文**：只要 `lines` 里有至少一行有效，原文就全部取自 `lines`，此时不会读取顶层的 `rawLrc`。
+2. **译文和音译**：两者分别判断，规则相同。以译文为例：
+   - `lines` 里只要有任意一行带了 `translation`，译文就只用行内的，顶层的 `translation` 会被忽略；
+   - `lines` 里没有任何一行带 `translation`，客户端会把顶层的 `translation` 合并到 `lines` 上：
+     - 顶层的 `translation` 带时间戳时，按时间就近匹配：每一行取时间最接近的一句译文，两者相差不能超过 300 ms，一句译文最多只会配给一行；配不上的行就没有译文。
+     - 顶层的 `translation` 是纯文本时，按行号逐行对应。
+     - 背景行（`isBackground` 为 `true`）不参与合并。
+3. `lines` 缺失、不是数组、为空，或者没有任何一行有效时，完全按行级歌词处理：使用 `rawLrc` + `translation` + `romanization`。**只返回 `rawLrc` / `translation` 的旧插件，行为与之前完全一致。**
+
+::: tip
+- 对同一种文本（译文或音译），要么所有需要的行都写在行内，要么全部交给顶层字符串。不要只在一部分行里写，再指望剩下的行由顶层字符串补齐，因为只要有一行写在了行内，顶层的同名字符串就不会再被读取。
+- 用哪一份数据与用户的设置无关。至于是否显示译文 / 音译、逐字高亮的样式、背景人声和演唱者如何展示，都由客户端决定，不同的端、不同的版本可能不一样。
+:::
+
+##### 不合规的数据会怎样
+
+客户端不会尝试修复不合规的数据，只会逐级降级：逐字片段 → 整行字符串 → 去掉这段文本 → 去掉这一行 → 放弃整个 `lines`。例如：
+
+| 情况 | 处理方式 |
+| :---- | :---- |
+| `lines` 不是数组、超过 3000 行，或者没有任何一行有效 | 放弃 `lines`，按行级歌词处理 |
+| 某一行的 `start` 不是非负数，或者 `original` 没有可显示的文字 | 去掉这一行 |
+| 某段文本里片段的时间不合规（早于所在行的 `start`、晚于所在行的 `end`、比前一个片段的 `start` 小等） | 这段文本降级为字符串（把各片段的文字拼起来），失去逐字效果 |
+| 某段文本既不是字符串也不是数组、超过 300 个片段，或者有片段的 `text` 不是字符串 | 去掉这段文本；如果它是 `original`，整行都会被去掉 |
+| `end` 不是数字，或者小于 `start` | 当作没有填 `end` |
+| 时间带小数 | 四舍五入到整数毫秒 |
+
+##### 宿主能力 (env.capabilities) <Badge type="tip" text="新增" /> {#env-capabilities}
+
+插件可以通过全局变量 `env` 上的 `env.capabilities` 判断宿主（也就是运行插件的客户端）支持哪些能力。支持结构化歌词的客户端中，`env.capabilities.structuredLyric` 为 `true`。
+
+```typescript
+interface PluginEnv {
+  // ...getUserVariables 等其他字段
+
+  /** 宿主能力声明 */
+  capabilities?: {
+    /** 客户端是否会读取 getLyric 返回的 lines */
+    readonly structuredLyric?: boolean;
+  };
+}
+```
+
+- `env.capabilities` 是静态、只读的，由客户端的版本决定，不会随调用变化，也 **与用户的任何设置无关**（比如用户关掉了译文或音译的显示，它依然是 `true`）。
+- **缺失即不支持**：旧版本的客户端没有 `env.capabilities`，整个对象或其中某一项不存在都应当视为不支持。因此判断时要写成 `env.capabilities?.structuredLyric === true`，不要直接访问 `env.capabilities.structuredLyric`。
+- 这个判断是可选的，主要用来在不支持的客户端上省掉获取逐字数据的开销（例如少发一次请求）。不做判断、每次都返回 `lines`，结果同样正确。
+
+::: details 🌰 举个例子：
+在支持结构化歌词的客户端上返回逐字歌词，同时返回 `rawLrc` 兜底：
+
+```javascript
+module.exports = {
+  // ...
+
+  async getLyric(musicItem) {
+    // 行级歌词：所有版本的客户端都能显示，建议始终返回
+    const result = {
+      rawLrc: "[00:01.00]你好 世界\n[00:05.00]再见",
+      translation: "[00:01.00]Hello world\n[00:05.00]Goodbye",
+    };
+
+    // 客户端支持结构化歌词时，再去获取 / 组装逐字数据
+    if (env.capabilities?.structuredLyric === true) {
+      result.lines = [
+        {
+          start: 1000,
+          end: 4000,
+          // 逐字歌词：各片段的 text 直接拼接就是这一行的完整文字（空格也要归到某个片段里）
+          original: [
+            { start: 1000, end: 1500, text: "你" },
+            { start: 1500, end: 2200, text: "好 " },
+            { start: 2200, end: 3000, text: "世" },
+            { start: 3000, end: 4000, text: "界" },
+          ],
+        },
+        {
+          start: 5000,
+          // 这一行没有逐字数据，直接给字符串
+          original: "再见",
+        },
+      ];
+      // 这里没有在行内写 translation，客户端会把上面顶层的 translation 按时间合并到每一行
+    }
+
+    return result;
   },
 };
 ```

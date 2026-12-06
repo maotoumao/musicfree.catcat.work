@@ -160,9 +160,13 @@ global.env = {
   appVersion: "1.0.0",
   os: "android",
   lang: "zh-CN",
+  // 宿主能力声明：想调试「不支持」的分支时，去掉对应的项或整个 capabilities 即可
+  capabilities: { structuredLyric: true },
 };
 const plugin = require("./plugin.js");
 ```
+
+其中 `env.capabilities` 用来声明客户端支持哪些能力（目前只有表示支持 [结构化 / 逐字歌词](/plugin/protocol#structured-lyric) 的 `structuredLyric`）。它是静态、只读的，由客户端的版本决定，与用户的设置无关；旧版本的客户端没有这个字段，**缺失即表示不支持**，所以在插件里要用 `env.capabilities?.structuredLyric === true` 这样的写法来判断。详见 [宿主能力 (env.capabilities)](/plugin/protocol#env-capabilities)。
 
 
 ::: danger
