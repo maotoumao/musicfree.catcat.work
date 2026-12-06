@@ -79,4 +79,6 @@ onMounted(async () => {
 
 - Macos Intel 用户请安装 MusicFree-{version}-darwin-x64.dmg
 
+- macOS 正式安装包需要 macOS 13 及以上。如果你的 Intel Mac 运行 macOS 10.13～12，请下载 1.0.1 或更新版本中以 `darwin-x64-legacy.dmg` 结尾的旧版安装包。1.0.0 未提供旧版安装包。
+
 - Linux 用户请根据系统和架构安装 MusicFree-{version}-linux-amd64.deb / .rpm 或 MusicFree-{version}-linux-arm64.deb / .rpm

@@ -79,4 +79,6 @@ Choose an installer on the [download page](/en/download#desktop), then click **C
 
 - macOS with an Intel chip: MusicFree-{version}-darwin-x64.dmg
 
+- The regular macOS installers require macOS 13 or later. If your Intel Mac runs macOS 10.13 through 12, download the legacy installer ending in `darwin-x64-legacy.dmg` from version 1.0.1 or later. Version 1.0.0 does not include a legacy installer.
+
 - Linux: Use MusicFree-{version}-linux-amd64.deb / .rpm or MusicFree-{version}-linux-arm64.deb / .rpm, depending on your distribution and architecture.
