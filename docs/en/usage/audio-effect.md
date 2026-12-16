@@ -8,7 +8,7 @@ outline: deep
 Sound effects will be available in the next release of MusicFree for Android and desktop (Windows / macOS / Linux). Earlier versions don't have this feature.
 :::
 
-Sound effect settings let you adjust the equalizer, choose an effect, and import effect packs made by others. When effects are off, music plays without effects, and your settings are kept.
+Sound effect settings let you adjust the equalizer, choose an effect, and import effect packs made by others. Choosing **Flat** for the equalizer and **None** for effects turns sound effects off, and music plays as recorded.
 
 ![](/public/img/mobile-audio-effect-en.png)
 
@@ -20,19 +20,19 @@ On Android, the new sound effect settings replace the old system equalizer. Your
 
 - Go to **Settings**, then tap **Sound Effects** under **Playback**.
 
-- Or tap **Effects** below the cover on the Now Playing screen to open a quick panel. There you can turn effects on or off and switch the equalizer preset and effect. Tap **Open mixer** for the full settings. On short windows (such as in landscape), this entry is in the **More** menu at the top right of the Now Playing screen, as **Sound Effects**.
+- Or tap **Effects** below the cover on the Now Playing screen to open a quick panel. There you can switch the equalizer preset and effect. Tap **Open mixer** for the full settings. On short windows (such as in landscape), this entry is in the **More** menu at the top right of the Now Playing screen, as **Sound Effects**.
 
-The switch in the top-right corner of the settings page turns all effects on or off. It's off by default, so turn it on the first time. You can still import and manage effect packs while it's off. The page has three tabs: **Equalizer**, **Effects**, and **Effect packs**.
+By default it's **Flat** with **None**, so no effects are applied. The export button in the top-right corner saves the current equalizer preset or effect as an effect pack and opens the system share sheet. The page has three tabs: **Equalizer**, **Effects**, and **Effect packs**.
 
 ### Equalizer
 
 The equalizer has 10 bands (31 Hz – 16 kHz), each adjustable from -12 to +12 dB.
 
-- At the top, choose **Custom** or one of 12 presets: Flat, Pop, Rock, Classical, Jazz, Dance, Folk, Heavy Metal, Hip Hop, Vocal, Bass, and Treble. Tap the grid button to the right of the presets to see them all.
+- At the top, choose one of 12 presets or **Custom**, which comes last: Flat, Pop, Rock, Classical, Jazz, Dance, Folk, Heavy Metal, Hip Hop, Vocal, Bass, and Treble. Tap the grid button to the right of the presets to see them all. When opened from the Now Playing quick panel, tapping **Custom** again while it's selected takes you to the mixer.
 
 - Drag a slider up or down to adjust its band. Dragging switches to **Custom**. Double-tap a slider to reset that band to 0.
 
-- Tap **⋮** on the right: **Export current preset** saves the current equalizer as an effect pack and opens the system share sheet. **Reset all bands** sets all 10 bands back to 0.
+- To set all bands back to 0, choose **Flat**.
 
 EQ presets imported from an effect pack or an Equalizer APO file can't be adjusted band by band. To adjust manually, switch back to **Custom** first.
 
@@ -84,11 +84,11 @@ Tap **⋮** next to an effect pack to export one of its presets (to send or save
 
 - Or click the sound effects button (slider icon) on the right side of the player bar.
 
-The **Enable sound effects** switch next to the page title turns all effects on or off.
+Choosing **Flat** for the equalizer and **None** for effects turns sound effects off.
 
 ### Equalizer
 
-As on Android, there are 10 bands and 12 presets, plus **Custom**. Drag a slider to adjust it, or double-click it to reset it to 0. **Reset** sets all bands back to 0, and **Export** saves the current equalizer as an effect pack.
+As on Android, there are 10 bands and 12 presets, plus **Custom**. Drag a slider to adjust it, or double-click it to reset it to 0. To set all bands back to 0, choose **Flat**. **Export** next to the page title saves the current equalizer as an effect pack.
 
 ### Effect presets
 
