@@ -75,7 +75,7 @@ Each message has a different cause:
 
 - **Can't read this effect pack. You may need a newer app version.**: The pack may have been made for a newer version. Update MusicFree to the latest version and try again.
 
-- **File is too large**: The pack is larger than 20 MB, or its unzipped contents exceed the limits. A WAV imported on its own is larger than 10 MB, or an Equalizer APO file has more than 1000 lines.
+- **File is too large**: The pack is larger than 20 MB, or its unzipped contents exceed the limits. A WAV imported on its own is larger than 10 MB, or an Equalizer APO file is larger than 256 KB or has more than 1000 lines.
 
 - **The pack is missing a required audio file**: A WAV file in the pack is missing, damaged, in an unsupported format, or larger than 10 MB. If only some presets in the pack have this problem, only those presets are skipped.
 

@@ -96,7 +96,7 @@ Choose **None**, one of the 11 built-in effects, or an imported effect. If the e
 
 ### Effect packs
 
-Click **Import effect pack** and choose an `.mfeffect` pack or an Equalizer APO parameter file (`.txt`). You can also drag a pack into the window. On Windows and macOS, you can also open `.mfeffect` files with MusicFree directly. If your system associates MusicFree with effect pack install links (starting with `musicfree://effect/`), clicking one on a web page also imports the pack. If the link doesn't open, download the pack and import it from the file. You'll always be asked to confirm before anything is imported.
+Click **Import effect pack** and choose an `.mfeffect` pack or an Equalizer APO parameter file (`.txt`). You can also drag a pack into the window. On Windows and macOS, you can also open `.mfeffect` files with MusicFree directly. Clicking an effect pack install link on a web page (starting with `musicfree://effect/`) also imports the pack. The Windows portable version doesn't handle these links, so download the pack and import it from the file instead. You'll always be asked to confirm before anything is imported.
 
 You can export presets from an installed pack or delete the whole pack. After deletion, any of its presets in use are turned off.
 

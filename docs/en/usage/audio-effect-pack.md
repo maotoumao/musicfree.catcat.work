@@ -73,7 +73,7 @@ Only `manifest.json` and the WAV files it references are read. Other files are i
 | Field | Required | Description |
 | --- | --- | --- |
 | `format` | Yes | Pack format version. Currently `1` |
-| `id` | Yes | Pack ID: 1–128 characters, letters, digits, `.`, `_`, and `-` only. Can't be `builtin`. Lowercase IDs are recommended. Importing a pack with the same ID replaces the installed one |
+| `id` | Yes | Pack ID: 1–128 characters, letters, digits, `.`, `_`, and `-` only. Can't be `builtin`. Lowercase IDs are recommended. Importing a pack with the same ID replaces the installed one, regardless of case |
 | `name` | Yes | Name, up to 64 characters |
 | `chainVersion` | No | Version of the effect spec the presets use. Currently `1`, and `1` if omitted |
 | `author` | No | Author, up to 256 characters |

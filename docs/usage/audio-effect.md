@@ -96,7 +96,7 @@ outline: deep
 
 ### 音效包
 
-点击【导入音效包】，选择 `.mfeffect` 音效包或 Equalizer APO 参数文件（`.txt`）。也可以直接把音效包拖进窗口；在 Windows 和 macOS 上，还可以直接用 MusicFree 打开 `.mfeffect` 文件。如果系统已把 MusicFree 关联到音效包安装链接（以 `musicfree://effect/` 开头），点击网页上的这类链接也可以导入；打不开时，先下载音效包再从文件导入。导入前都会先确认。
+点击【导入音效包】，选择 `.mfeffect` 音效包或 Equalizer APO 参数文件（`.txt`）。也可以直接把音效包拖进窗口；在 Windows 和 macOS 上，还可以直接用 MusicFree 打开 `.mfeffect` 文件。点击网页上的音效包安装链接（以 `musicfree://effect/` 开头）也可以导入；Windows 免安装版不会关联这类链接，请先下载音效包再从文件导入。导入前都会先确认。
 
 已安装的音效包可以导出其中的预设，或者删除整个音效包。删除后，其中正在使用的预设会停用。
 
