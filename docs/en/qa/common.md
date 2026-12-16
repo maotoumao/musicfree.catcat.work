@@ -63,3 +63,26 @@ There are no such plans, now or in the future. A GitHub star is enough 😈
 ## Is MusicFree on app stores affiliated with this project?
 
 No. The project publishes releases only on GitHub and through the Yizhi Maotoumao WeChat Official Account.
+
+
+## An effect pack fails to import
+
+Each message has a different cause:
+
+- **Not a valid effect pack** (on desktop: **Can't read this file**): The file isn't an `.mfeffect` pack or an Equalizer APO parameter file, or the pack's contents are invalid. For Equalizer APO, only the ParametricEQ format (with `Filter` lines) is supported, not GraphicEQ.
+
+- **Can't read this effect pack. You may need a newer app version.**: The pack may have been made for a newer version. Update MusicFree to the latest version and try again.
+
+- **File is too large**: The pack is larger than 20 MB, or its unzipped contents exceed the limits.
+
+- **The pack is missing a required audio file**: A WAV file in the pack is missing, damaged, or in an unsupported format.
+
+- **Audio exceeds 4 seconds**: WAV impulse responses can be at most 4 seconds long. Trim it and import again.
+
+- **Download failed. Check your network.**: Downloading from a link failed. Check the link and your connection, then try again.
+
+If the import confirmation says some presets will be skipped, only those presets have problems, and the rest import normally. For all limits, see [Effect pack format](/en/usage/audio-effect-pack).
+
+## Music gets quieter when effects are on
+
+When the equalizer or an effect boosts some frequencies, MusicFree lowers the overall volume by the same amount to avoid distortion. This is expected. You can turn up the system volume a bit.

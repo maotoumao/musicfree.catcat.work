@@ -51,6 +51,15 @@ export const en = {
             { text: 'Install Themes', link: 'pc/install-theme' },
           ],
         },
+        {
+          collapsed: false,
+          text: 'Sound Effects',
+          base: '/en/usage/',
+          items: [
+            { text: 'Use Sound Effects', link: 'audio-effect' },
+            { text: 'Effect Pack Format', link: 'audio-effect-pack' },
+          ],
+        },
         { text: '❓Having Problems?', link: '/en/usage/problems' },
       ],
       '/en/plugin/': [

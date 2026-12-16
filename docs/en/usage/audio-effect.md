@@ -1,0 +1,105 @@
+---
+outline: deep
+---
+
+# Use sound effects
+
+::: tip Version requirement
+Sound effects will be available in the next release of MusicFree for Android and desktop (Windows / macOS / Linux). Earlier versions don't have this feature.
+:::
+
+Sound effect settings let you adjust the equalizer, choose an effect, and import effect packs made by others. When effects are off, music plays without effects, and your settings are kept.
+
+![](/public/img/mobile-audio-effect-en.png)
+
+## Android
+
+On Android, the new sound effect settings replace the old system equalizer. Your previous equalizer settings carry over after the update.
+
+### Open sound effect settings
+
+- Go to **Settings**, then tap **Sound Effects** under **Playback**.
+
+- Or tap **Effects** below the cover on the Now Playing screen to open a quick panel. There you can turn effects on or off and switch the equalizer preset and effect. Tap **Open mixer** for the full settings.
+
+The switch in the top-right corner of the settings page turns all effects on or off. The page has three tabs: **Equalizer**, **Effects**, and **Effect packs**.
+
+### Equalizer
+
+The equalizer has 10 bands (31 Hz – 16 kHz), each adjustable from -12 to +12 dB.
+
+- At the top, choose **Custom** or one of 12 presets: Flat, Pop, Rock, Classical, Jazz, Dance, Folk, Heavy Metal, Hip Hop, Vocal, Bass, and Treble. Tap the grid button to the right of the presets to see them all.
+
+- Drag a slider up or down to adjust its band. Dragging switches to **Custom**. Double-tap a slider to reset that band to 0.
+
+- Tap **⋮** on the right: **Export current preset** saves the current equalizer as an effect pack and opens the system share sheet. **Reset all bands** sets all 10 bands back to 0.
+
+EQ presets imported from an effect pack or an Equalizer APO file can't be adjusted band by band. To adjust manually, switch back to **Custom** first.
+
+### Effects
+
+- **Built-in effects** include 11 effects:
+
+  | Effect | Description |
+  | --- | --- |
+  | Bass Boost | Boosts the low end of kick drums and bass |
+  | Vocal Boost | Brings vocals forward and cuts low-end muddiness |
+  | Clarity | Brightens the highs while preserving detail |
+  | Wide Stereo | Widens the stereo image |
+  | Crossfeed | Gently blends the left and right channels |
+  | Night Mode | Evens out loud and quiet parts and softens the bass |
+  | Concert | Recreates the space and reverb of a live show |
+  | Studio | Simulates reflections in a small room |
+  | Karaoke | Adds a clear echo to vocals |
+  | Hall | Simulates the long reverb of a hall |
+  | 3D Surround | Widens the soundstage and adds depth |
+
+- **Imported effects** come from effect packs. Tap **Manage** to go to the effect packs tab.
+
+- Choose **None** to apply only the equalizer.
+
+After choosing an effect, tap **Adjust** below to change its settings (such as intensity, width, or space). **Restore defaults** resets them, and **Export** saves the current effect as an effect pack and shares it.
+
+### Effect packs
+
+On the **Effect packs** tab, tap **Import**, then choose **Import from file** or **Import from link**. Supported files:
+
+- MusicFree effect packs (`.mfeffect`), which can contain several EQ presets and effects.
+
+- Equalizer APO parameter files (`.txt`, ParametricEQ format, such as headphone correction files from AutoEq). They appear as equalizer presets.
+
+- Impulse responses (`.wav`, up to 4 seconds). They appear under **Imported effects**.
+
+Tapping an effect pack install link on a web page (starting with `musicfree://effect/`) also downloads the pack and starts the import.
+
+Before importing, a confirmation lists the presets that will be imported and any that will be skipped. Importing a pack that's already installed replaces the installed version.
+
+Tap **⋮** next to an effect pack to export one of its presets (to send or save it through the system share sheet), or tap **Delete effect pack**. After deletion, an EQ preset in use from that pack switches back to Custom, and an effect in use switches to None.
+
+## Desktop
+
+### Open the sound effects page
+
+- Go to **Settings** → **Playback**, find **Sound Effects**, and click **Open**.
+
+- Or click the sound effects button (slider icon) on the right side of the player bar.
+
+The **Enable sound effects** switch next to the page title turns all effects on or off.
+
+### Equalizer
+
+As on Android, there are 10 bands and 12 presets, plus **Custom**. Drag a slider to adjust it, or double-click it to reset it to 0. **Reset** sets all bands back to 0, and **Export** saves the current equalizer as an effect pack.
+
+### Effect presets
+
+Choose **None**, one of the 11 built-in effects, or an imported effect. You can then adjust its settings. **Restore defaults** resets them, and **Export** saves the current effect as an effect pack.
+
+### Effect packs
+
+Click **Import effect pack** and choose an `.mfeffect` pack or an Equalizer APO parameter file (`.txt`). You can also drag a pack into the window. On Windows and macOS, you can also open `.mfeffect` files with MusicFree directly. Effect pack install links on web pages (starting with `musicfree://effect/`) work too. You'll always be asked to confirm before anything is imported.
+
+You can export presets from an installed pack or delete the whole pack. After deletion, any of its presets in use are turned off.
+
+## Make your own effect pack
+
+See [Effect pack format](/en/usage/audio-effect-pack) for the file structure and limits.
