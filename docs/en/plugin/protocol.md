@@ -253,7 +253,7 @@ module.exports = {
 
 Omit this field and set the music source URL's lifetime with `maxAge` in the return value of [Get the music source](#get-media-source).
 
-The plugin's cache policy can be `no-cache`, `no-store`, or `cache`. It mainly applies to the results of `getMediaSource`, and caching is limited to plugin results rather than the music files. For compatibility with older plugins, Android still follows these rules. The desktop app ignores the field:
+The plugin's cache policy can be `no-cache`, `no-store`, or `cache`. It mainly applies to the results of `getMediaSource`, and caching is limited to plugin results rather than the music files. For compatibility with older plugins, these rules apply when the return value of `getMediaSource` has no `maxAge`:
 
 - `cache`: Cache the music source URL indefinitely, equivalent to `maxAge: -1`.
 - `no-store`: Always fetch a fresh music source URL, equivalent to `maxAge: 0`.
@@ -538,7 +538,7 @@ Returns the actual playback URL for a song. This function is optional.
 MusicFree calls it when the user plays or downloads a song.
 
 ::: warning
-If `getMediaSource` is omitted, MusicFree uses `qualities[quality].url` for the requested quality or the `url` field on the input `mediaItem` as the music source, when available.
+During playback, MusicFree calls `getMediaSource` for each quality in turn. If it is omitted or yields no usable source, MusicFree then tries `source[q]` and `qualities[q].url` of the input `mediaItem` for each quality, and finally the top-level `url`, when available.
 
 The second parameter of `getMediaSource` specifies the audio quality. If you ignore it, every quality will sound the same in the app. If you return a music source only for certain qualities, only those qualities will be available.
 :::
@@ -555,12 +555,18 @@ interface IMediaSourceResult {
   headers?: Record<string, string>;
   /** User agent required to request the URL */
   userAgent?: string;
-  /** Music source */
-  url: string;
+  /** Music source (may be omitted when embedded in MusicItem.source, but only sources with a non-empty url are usable) */
+  url?: string;
   /** Music source URL lifetime in seconds */
   maxAge?: number;
   /** Actual audio quality returned */
   quality?: "low" | "standard" | "high" | "super";
+  /** File size in bytes */
+  size?: number;
+  /** Integrated loudness (LUFS) */
+  loudness?: number;
+  /** Peak level (dBFS) */
+  peak?: number;
 }
 
 // Music source function signature
@@ -590,9 +596,56 @@ The function returns a `Promise` that resolves to an object with these fields:
 | :-------------: | :-----------: | :---- |
 | `url` | `string` | The actual media URL |
 | `headers` | `Record<string, string>` | Extra headers needed to request the actual URL. Omit if none are required. |
-| `userAgent` | `string` | User agent needed to request the actual URL. Omit if already set in `headers`. Prefer putting all headers there, since the desktop app reads `user-agent` only from `headers`. |
-| `maxAge` <Badge type="tip" text="Android" /> | `number` | How long, in seconds, the music source URL can be reused. `0` disables caching and fetches a fresh URL each time. A negative value means the URL remains valid indefinitely. The default is 10 minutes. If the URL expires, use its actual lifetime. |
+| `userAgent` | `string` | User agent needed to request the actual URL. If `headers` already contains `User-Agent` (case-insensitive), that value wins; otherwise this value is used. |
+| `maxAge` | `number` | How long, in seconds, the music source URL can be reused. `0` disables caching and fetches a fresh URL each time. A negative value means the URL remains valid indefinitely. The default is 10 minutes. `Infinity` is the same as indefinitely. This is an upper bound on reusing the URL after playback resolution: MusicFree may reuse it within this time or fetch a fresh one sooner, and results such as quality fallbacks are not guaranteed to be reused. If the URL expires, use its actual lifetime. |
 | `quality` | `string` | Actual audio quality returned. Optional. |
+| `size` | `number` | Audio file size in bytes. Optional. |
+| `loudness` | `number` | Integrated loudness in LUFS. Optional. See [Loudness and peak](#loudness-peak). |
+| `peak` | `number` | Peak level in dBFS. Optional. See [Loudness and peak](#loudness-peak). |
+
+#### Loudness and peak {#loudness-peak}
+
+`loudness` and `peak` are optional and describe only the audio itself. They are independent, so you can provide just one. MusicFree currently only validates them and passes them along with the resolved music source. They are not used for playback processing yet. Both fields accept only finite numbers within the accepted range.
+
+- `loudness`: Integrated loudness of the whole song, measured per ITU-R BS.1770 on the decoded audio at `url`, in LUFS, using the original channel layout. Omit it if unknown, and do not use a placeholder such as `0`. MusicFree accepts `-70` to `0` and treats values outside that range as unknown, so you do not need to clamp it.
+- `peak`: The maximum peak across all channels over the whole song, in dBFS. A true peak (dBTP) is preferred, but a sample peak is acceptable. `0` means a measured full-scale peak, not unknown. Omit it if unknown. MusicFree accepts `-60` to `+6` and treats values outside that range as unknown, so you do not need to clamp it.
+
+If your data is in another form, convert it like this:
+
+| What you have | What to fill in |
+| :--- | :--- |
+| Absolute integrated loudness (LUFS / LKFS, measured per BS.1770) | Use it directly as `loudness` |
+| ReplayGain 2.0 track gain (reference -18 LUFS) | `loudness = -18 - gain` |
+| Opus `R128_TRACK_GAIN` (Q7.8 fixed point, reference -23 LUFS, relative to the header output gain) | If the header output gain is already applied: `loudness = -23 - R128_TRACK_GAIN / 256` |
+| A relative gain with a known reference level R, **and** you have confirmed it was measured per BS.1770, defined as `R - L`, and not clipped or otherwise processed | `loudness = R - gain` |
+| ReplayGain 1.0 (same tag names as 2.0 but a different algorithm), an unknown reference level, or a clipped gain (for example 0 for every loud track) | Omit |
+| Linear peak p (p > 0, may exceed 1) | `peak = 20 * log10(p)` |
+| Linear peak of 0, silence, unknown, or a result outside the accepted range | Omit |
+| A peak already in dBFS / dBTP | Use it directly as `peak` |
+
+The same fields work on each quality entry in `MusicItem.source` (for example, embedded in search results):
+
+```javascript
+// Return value of getMediaSource
+return {
+  url: "https://example.catcat.work/song.flac",
+  quality: "super",
+  loudness: -9.4,
+  peak: -0.3,
+};
+
+// Embedded in a search result
+{
+  id: "123",
+  title: "...",
+  source: {
+    standard: { url: "https://example.catcat.work/song.mp3", loudness: -9.6, peak: -0.8 },
+    super: { url: "https://example.catcat.work/song.flac", loudness: -9.4, peak: -0.3 },
+  },
+}
+```
+
+Both are measured on the whole decoded song, before any playback gain, effects, or downmix. Peak levels can differ between qualities (especially lossy ones), so measure each separately. Loudness can be shared across qualities of the same master.
 
 ::: details 🌰 Example
 Use the requested audio quality to look up and return the actual music source:

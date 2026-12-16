@@ -253,7 +253,7 @@ module.exports = {
 
 建议忽略此字段，改为在 [获取音源](#获取音源-getmediasource) 函数的返回值中通过 `maxAge` 字段指定音源 URL 的有效期。
 
-插件的缓存策略，取值为 `no-cache` 、 `no-store`、或 `cache`，主要用于 getMediaSource 方法返回的结果（注意不是音乐文件本身的缓存，是插件结果的缓存）。为了兼容旧插件，安卓版仍会按如下规则处理此字段，桌面版会忽略此字段：
+插件的缓存策略，取值为 `no-cache` 、 `no-store`、或 `cache`，主要用于 getMediaSource 方法返回的结果（注意不是音乐文件本身的缓存，是插件结果的缓存）。为了兼容旧插件，`getMediaSource` 的返回值没有 `maxAge` 时，会按如下规则处理此字段：
 
 - `cache`：音源 URL 永久缓存，相当于 `maxAge: -1`；
 - `no-store`：始终获取最新的音源 URL，相当于 `maxAge: 0`；
@@ -538,7 +538,7 @@ module.exports = {
 当用户在 app 内点击播放、下载时调用。
 
 ::: warning
-`getMediaSource` 函数缺失时，会自动取入参的 `mediaItem` 中对应音质的 `qualities[quality].url` 或 `url` 字段（如有）作为真实音源。
+播放时先按音质依次调用 `getMediaSource`；函数缺失或都拿不到可用音源时，再逐档尝试 `mediaItem` 的 `source[q]`、`qualities[q].url`，最后用顶层 `url`（如有）作为真实音源。
 
 `getMediaSource` 的第二个参数为音质。如果你在函数内没有针对这个参数做判断，APP 内的表现会是所有的音质都相同；如果你只针对特定的音质返回了音乐源，APP 内的表现会是只有特定音质的音频。
 :::
@@ -555,12 +555,18 @@ interface IMediaSourceResult {
   headers?: Record<string, string>;
   /** 请求URL所需要的user-agent */
   userAgent?: string;
-  /** 音源 */
-  url: string;
+  /** 音源（内嵌在 MusicItem.source 里时可省略，但只有带非空 url 的音源才能用） */
+  url?: string;
   /** 音源 URL 的有效期（秒） */
   maxAge?: number;
   /** 实际返回的音质 */
   quality?: "low" | "standard" | "high" | "super";
+  /** 文件大小（字节） */
+  size?: number;
+  /** 积分响度（LUFS） */
+  loudness?: number;
+  /** 峰值（dBFS） */
+  peak?: number;
 }
 
 // 获取媒体源函数签名
@@ -590,9 +596,56 @@ type getMediaSource = (
 | :-------------: | :-----------: | :---- |
 | `url` | `string` | 媒体对象的真实 `url` |
 | `headers`| `Record<string, string>` | 请求真实 `url` 时需要的一些额外请求头，如果没有可省略 |
-| `userAgent`| `string` | 请求真实 `url` 时需要的 `userAgent`，如果已经在 `headers` 里写了可省略 （建议全都写到 `headers` 里，桌面版只会读取 `headers` 中的 `user-agent`） |
-| `maxAge` <Badge type="tip" text="安卓版" /> | `number` | 音源 URL 可以重复使用的时间，单位为秒。`0` 表示不缓存，每次都重新获取；负数表示永久有效；不填默认为 10 分钟。如果音源 URL 有过期时间，可以按实际的有效期填写 |
+| `userAgent`| `string` | 请求真实 `url` 时需要的 `userAgent`。`headers` 里已有 `User-Agent`（不区分大小写）时以 `headers` 为准，否则使用这里的值 |
+| `maxAge` | `number` | 音源 URL 可以重复使用的时间，单位为秒。`0` 表示不缓存，每次都重新获取；负数表示永久有效；不填默认为 10 分钟；`Infinity` 等同于永久。这是播放解析时链接的复用上限：客户端可以在这个时间内复用链接，也可能提前重新获取，音质回退等结果不保证会被复用。如果音源 URL 有过期时间，可以按实际的有效期填写 |
 | `quality` | `string` | 实际返回的音质，可省略 |
+| `size` | `number` | 音频文件大小，单位为字节，可省略 |
+| `loudness` | `number` | 积分响度，单位 LUFS，可省略，详见 [响度与峰值](#loudness-peak) |
+| `peak` | `number` | 峰值，单位 dBFS，可省略，详见 [响度与峰值](#loudness-peak) |
+
+#### 响度与峰值 {#loudness-peak}
+
+`loudness` 和 `peak` 都是可选字段，只描述音频本身，两者相互独立，可以只填其中一个。目前 MusicFree 只校验这两个值并随音源解析结果传递，暂未用于播放处理。两个字段都只接受范围内的有限数。
+
+- `loudness`：这条 `url` 解码后整首歌的积分响度，单位 LUFS，按 ITU-R BS.1770 测量，按原始声道布局计算。拿不到就不填，不要用 `0` 之类的值占位。MusicFree 接收 `-70` ~ `0`，超出范围按未知处理，插件不需要自己钳制。
+- `peak`：所有声道、整首歌里的最大峰值，单位 dBFS。最好是 true peak（dBTP），只有 sample peak 也可以。`0` 表示测得满幅，不是未知；拿不到就不填。MusicFree 接收 `-60` ~ `+6`，超出范围按未知处理，插件不需要自己钳制。
+
+如果你手里的是别的形式的数据，可以这样换算：
+
+| 你手里的数据 | 怎么填 |
+| :--- | :--- |
+| 绝对积分响度（LUFS / LKFS，按 BS.1770 测） | 直接填 `loudness` |
+| ReplayGain 2.0 track gain（参考 -18 LUFS） | `loudness = -18 - gain` |
+| Opus `R128_TRACK_GAIN`（Q7.8 定点，参考 -23 LUFS，相对头部 output gain） | 已应用头部 output gain 时，`loudness = -23 - R128_TRACK_GAIN / 256` |
+| 相对增益，参考电平 R 已知，**且**确认按 BS.1770 测、增益定义为 `R - L`、没有被截断或另行加工 | `loudness = R - gain` |
+| ReplayGain 1.0（与 2.0 共用标签名，算法不同）、参考电平未知、或增益被截断过（例如偏响的曲目一律给 0） | 不填 |
+| 线性峰值 p（p > 0，可以大于 1） | `peak = 20 * log10(p)` |
+| 线性峰值为 0、静音、未知，或换算后超出范围 | 不填 |
+| 峰值已是 dBFS / dBTP | 直接填 `peak` |
+
+`MusicItem.source`（搜索结果等处内嵌的各音质音源）里每个音质的对象也支持同样的字段，比如：
+
+```javascript
+// getMediaSource 的返回值
+return {
+  url: "https://example.catcat.work/song.flac",
+  quality: "super",
+  loudness: -9.4,
+  peak: -0.3,
+};
+
+// 内嵌在搜索结果里
+{
+  id: "123",
+  title: "...",
+  source: {
+    standard: { url: "https://example.catcat.work/song.mp3", loudness: -9.6, peak: -0.8 },
+    super: { url: "https://example.catcat.work/song.flac", loudness: -9.4, peak: -0.3 },
+  },
+}
+```
+
+两个字段的测量对象都是解码后、任何播放增益、音效、下混之前的整首音频。不同音质（尤其是有损编码）的峰值可能不同，建议各自测量；同一母带的响度可以共用。
 
 ::: details 🌰 举个例子：
 你需要在获取音源函数中判断音质，并返回真实音源：

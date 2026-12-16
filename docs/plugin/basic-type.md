@@ -67,6 +67,8 @@ interface IMusicItem extends IMediaBase {
   artwork?: string;
   /** 默认音源 */
   url?: string;
+  /** 各音质的内嵌音源，如 { standard: { url: "https://..." } }，字段见 getMediaSource 的返回值 */
+  source?: Partial<Record<"low" | "standard" | "high" | "super", IMediaSourceResult>>;
   /** 各音质的信息，如 { standard: { url: "https://...", size: 123456 } } */
   qualities?: Partial<Record<"low" | "standard" | "high" | "super", { url?: string; size?: number }>>;
   /** 别名 */
@@ -81,6 +83,10 @@ interface IMusicItem extends IMediaBase {
 ```
 
 MusicFree 协议中所有涉及到【歌曲】的概念，都应该符合 `IMusicItem` 数据结构。
+
+`source` 里每个音质的字段与 [获取音源](./protocol.md#获取音源-getmediasource) 的返回值相同，包括可选的 `loudness`、`peak`；`url` 可省略，但只有带非空 `url` 的音源才能用。
+
+播放时按这个顺序取音源：先用 `getMediaSource` 的返回值；它拿不到可用音源时，再按音质回退依次尝试每一档的 `source[q]`、`qualities[q].url`，最后是顶层 `url`。下载：安卓版只调用 `getMediaSource`；桌面版在 `getMediaSource` 拿不到时，会回退到条目自带的直链 `source[q]`、`qualities[q].url`、顶层 `url`，且只接受 http(s) 直链，不接受 HLS / DASH。
 
 ## 作者类型：IArtistItem
 
