@@ -25,6 +25,6 @@ If the message is "Sound effect component is missing", reinstall the app and try
 
 ## Where did the old equalizer go? How does this work with my phone's own sound effects?
 
-The new MusicFree sound effect settings replace the old system equalizer. Your previous equalizer settings carry over after the update. See [Use sound effects](/en/usage/audio-effect) for where to find them.
+The new MusicFree sound effect settings replace the old system equalizer. Your previous equalizer settings are migrated when you update, though custom curves on some devices may be reset. See [Use sound effects](/en/usage/audio-effect) for where to find them.
 
 If your phone's built-in sound enhancements or another system-wide sound effects app are also on, their effects may stack. If the sound feels too heavy, turn one of them off.

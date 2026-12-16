@@ -14,15 +14,15 @@ Sound effect settings let you adjust the equalizer, choose an effect, and import
 
 ## Android
 
-On Android, the new sound effect settings replace the old system equalizer. Your previous equalizer settings carry over after the update.
+On Android, the new sound effect settings replace the old system equalizer. Your previous equalizer settings are migrated when you update, though custom curves on some devices may be reset.
 
 ### Open sound effect settings
 
 - Go to **Settings**, then tap **Sound Effects** under **Playback**.
 
-- Or tap **Effects** below the cover on the Now Playing screen to open a quick panel. There you can turn effects on or off and switch the equalizer preset and effect. Tap **Open mixer** for the full settings.
+- Or tap **Effects** below the cover on the Now Playing screen to open a quick panel. There you can turn effects on or off and switch the equalizer preset and effect. Tap **Open mixer** for the full settings. On short windows (such as in landscape), this entry is in the **More** menu at the top right of the Now Playing screen, as **Sound Effects**.
 
-The switch in the top-right corner of the settings page turns all effects on or off. The page has three tabs: **Equalizer**, **Effects**, and **Effect packs**.
+The switch in the top-right corner of the settings page turns all effects on or off. It's off by default, so turn it on the first time. You can still import and manage effect packs while it's off. The page has three tabs: **Equalizer**, **Effects**, and **Effect packs**.
 
 ### Equalizer
 
@@ -58,7 +58,7 @@ EQ presets imported from an effect pack or an Equalizer APO file can't be adjust
 
 - Choose **None** to apply only the equalizer.
 
-After choosing an effect, tap **Adjust** below to change its settings (such as intensity, width, or space). **Restore defaults** resets them, and **Export** saves the current effect as an effect pack and shares it.
+After choosing an effect, if it can be adjusted, tap **Adjust** below to change its settings (such as intensity, width, or space). **Restore defaults** resets them, and **Export** saves the current effect as an effect pack and shares it.
 
 ### Effect packs
 
@@ -72,7 +72,7 @@ On the **Effect packs** tab, tap **Import**, then choose **Import from file** or
 
 Tapping an effect pack install link on a web page (starting with `musicfree://effect/`) also downloads the pack and starts the import.
 
-Before importing, a confirmation lists the presets that will be imported and any that will be skipped. Importing a pack that's already installed replaces the installed version.
+Before importing, a confirmation shows how many presets will be imported and how many will be skipped, and lists some of them. Importing a pack that's already installed replaces the installed version.
 
 Tap **⋮** next to an effect pack to export one of its presets (to send or save it through the system share sheet), or tap **Delete effect pack**. After deletion, an EQ preset in use from that pack switches back to Custom, and an effect in use switches to None.
 
@@ -92,11 +92,11 @@ As on Android, there are 10 bands and 12 presets, plus **Custom**. Drag a slider
 
 ### Effect presets
 
-Choose **None**, one of the 11 built-in effects, or an imported effect. You can then adjust its settings. **Restore defaults** resets them, and **Export** saves the current effect as an effect pack.
+Choose **None**, one of the 11 built-in effects, or an imported effect. If the effect can be adjusted, you can then change its settings. **Restore defaults** resets them, and **Export** saves the current effect as an effect pack.
 
 ### Effect packs
 
-Click **Import effect pack** and choose an `.mfeffect` pack or an Equalizer APO parameter file (`.txt`). You can also drag a pack into the window. On Windows and macOS, you can also open `.mfeffect` files with MusicFree directly. Effect pack install links on web pages (starting with `musicfree://effect/`) work too. You'll always be asked to confirm before anything is imported.
+Click **Import effect pack** and choose an `.mfeffect` pack or an Equalizer APO parameter file (`.txt`). You can also drag a pack into the window. On Windows and macOS, you can also open `.mfeffect` files with MusicFree directly. If your system associates MusicFree with effect pack install links (starting with `musicfree://effect/`), clicking one on a web page also imports the pack. If the link doesn't open, download the pack and import it from the file. You'll always be asked to confirm before anything is imported.
 
 You can export presets from an installed pack or delete the whole pack. After deletion, any of its presets in use are turned off.
 

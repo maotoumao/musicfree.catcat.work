@@ -69,13 +69,15 @@ No. The project publishes releases only on GitHub and through the Yizhi Maotouma
 
 Each message has a different cause:
 
-- **Not a valid effect pack** (on desktop: **Can't read this file**): The file isn't an `.mfeffect` pack or an Equalizer APO parameter file, or the pack's contents are invalid. For Equalizer APO, only the ParametricEQ format (with `Filter` lines) is supported, not GraphicEQ.
+- **Not a valid effect pack** (on desktop: **Can't read this file**): The file isn't an `.mfeffect` pack or an Equalizer APO parameter file, or the pack's contents are invalid. Common cases:
+  - For Equalizer APO, only the ParametricEQ format (with `Filter` lines) is supported, not GraphicEQ. Files with more than 20 enabled filters can't be imported either.
+  - On Android, a WAV imported on its own is in an unsupported format (only 1, 2, or 4 channels, 16/24-bit PCM, or 32-bit float are supported).
 
 - **Can't read this effect pack. You may need a newer app version.**: The pack may have been made for a newer version. Update MusicFree to the latest version and try again.
 
-- **File is too large**: The pack is larger than 20 MB, or its unzipped contents exceed the limits.
+- **File is too large**: The pack is larger than 20 MB, or its unzipped contents exceed the limits. A WAV imported on its own is larger than 10 MB, or an Equalizer APO file has more than 1000 lines.
 
-- **The pack is missing a required audio file**: A WAV file in the pack is missing, damaged, or in an unsupported format.
+- **The pack is missing a required audio file**: A WAV file in the pack is missing, damaged, in an unsupported format, or larger than 10 MB. If only some presets in the pack have this problem, only those presets are skipped.
 
 - **Audio exceeds 4 seconds**: WAV impulse responses can be at most 4 seconds long. Trim it and import again.
 
@@ -85,4 +87,4 @@ If the import confirmation says some presets will be skipped, only those presets
 
 ## Music gets quieter when effects are on
 
-When the equalizer or an effect boosts some frequencies, MusicFree lowers the overall volume by the same amount to avoid distortion. This is expected. You can turn up the system volume a bit.
+MusicFree may lower the overall volume when the equalizer or certain effects are on to prevent distortion. This is normal. You can turn up the system volume a little.
