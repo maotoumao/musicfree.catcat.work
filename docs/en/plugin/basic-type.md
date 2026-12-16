@@ -67,6 +67,8 @@ interface IMusicItem extends IMediaBase {
   artwork?: string;
   /** Default music source */
   url?: string;
+  /** Embedded music source for each audio quality, e.g. { standard: { url: "https://..." } }. See the return value of getMediaSource for the fields. */
+  source?: Partial<Record<"low" | "standard" | "high" | "super", IMediaSourceResult>>;
   /** Details for each audio quality, e.g. { standard: { url: "https://...", size: 123456 } } */
   qualities?: Partial<Record<"low" | "standard" | "high" | "super", { url?: string; size?: number }>>;
   /** Alias */
@@ -81,6 +83,10 @@ interface IMusicItem extends IMediaBase {
 ```
 
 All songs in the MusicFree protocol should conform to `IMusicItem`.
+
+Each quality entry in `source` has the same fields as the return value of [Get the music source](./protocol.md#get-media-source), including the optional `loudness` and `peak`. `url` may be omitted, but only sources with a non-empty `url` are usable.
+
+During playback, MusicFree picks the source in this order: the return value of `getMediaSource` first. If it yields no usable source, MusicFree tries `source[q]` and then `qualities[q].url` for each quality in the fallback order, and finally the top-level `url`. Downloads: Android calls only `getMediaSource`. When `getMediaSource` yields nothing, the desktop app falls back to the item's own direct links (`source[q]`, `qualities[q].url`, then the top-level `url`), and accepts only http(s) direct links, not HLS or DASH.
 
 ## Artist type: IArtistItem
 

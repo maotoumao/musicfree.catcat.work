@@ -52,6 +52,15 @@ export const zhCN = {
             { text: '如何安装主题包', link: 'pc/install-theme' },
           ],
         },
+        {
+          collapsed: false,
+          text: '音效',
+          base: '/usage/',
+          items: [
+            { text: '如何使用音效', link: 'audio-effect' },
+            { text: '音效包格式', link: 'audio-effect-pack' },
+          ],
+        },
         { text: '❓遇到问题了', link: '/usage/problems' },
       ],
       '/plugin/': [

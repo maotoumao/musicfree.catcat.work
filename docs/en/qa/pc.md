@@ -38,3 +38,8 @@ xattr -r -d com.apple.quarantine /Applications/MusicFree.app
 ```
 
 Press Enter. You can now open MusicFree.
+
+
+## The sound effects page says "Couldn't load sound effects"
+
+This appears when the sound effects component fails to load. Music still plays without effects, and effect packs can't be imported. If it keeps happening, report it on the [desktop GitHub issues](https://github.com/maotoumao/MusicFreeDesktop/issues) page.

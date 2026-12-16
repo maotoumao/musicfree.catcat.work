@@ -38,3 +38,7 @@ xattr -r -d com.apple.quarantine /Applications/MusicFree.app
 ```
 
 回车，即可正常使用软件。
+
+## 音效页提示「音效组件加载失败」
+
+音效组件没能加载时会显示这个提示，此时歌曲仍以原声播放，也无法导入音效包。如果一直出现，请到 [桌面版 Github issue](https://github.com/maotoumao/MusicFreeDesktop/issues) 反馈。
