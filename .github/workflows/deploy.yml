@@ -4,27 +4,75 @@ on:
         branches:
             - master
     workflow_dispatch:
-    # 更新日志页在构建时读取两端 App 仓库的 changelog：那边 master 上的 changelog 一变就发这个事件过来
+        inputs:
+            platform:
+                description: '可选：刚发版的一端，选了就先把这一端的「待发布」徽章换成下面的版本号'
+                type: choice
+                options: [none, android, desktop]
+                default: none
+            version:
+                description: '可选：正式版版本号，如 1.0.2（不带 v）'
+                type: string
+                default: ''
+    # 两端 App 仓库发过来的事件：
+    # - changelog-updated（notify-site.yml）：master 上的 changelog 变了，重新构建更新日志页
+    # - app-released（sync-r2.yml，某个正式版成为当前正式版之后）：client_payload 带 platform、version，
+    #   先把文档里这一端的「待发布」徽章换成版本号再构建
     repository_dispatch:
-        types: [changelog-updated]
-    # 兜底：每天重建一次，联动没触发时更新日志页最多晚一天
+        types: [changelog-updated, app-released]
+    # 兜底：每天重建一次，联动没触发时更新日志页最多晚一天（仓库 60 天没有提交时 GitHub 会停用定时任务，只影响兜底）
     schedule:
         - cron: '30 20 * * *'
-# 推送、联动、定时可能撞在一起：同一时间只部署一次，后来的排队（排队的只留最新一个），不取消进行中的部署
+# 推送、联动、定时可能撞在一起：同一时间只部署一次，后来的排队，不取消进行中的部署。
+# queue: max 让排队的运行不被后来者顶掉：app-released 那次要替换徽章，丢了没人补
 concurrency:
     group: pages
     cancel-in-progress: false
+    queue: max
 jobs:
     buildAndUpdate: 
         runs-on: ubuntu-latest
+        permissions:
+            # 推 gh-pages 分支；发版时把徽章替换提交回 master
+            contents: write
         steps:
-            - uses: actions/checkout@v4
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@v5
               with:
-                # 更新日志页构建时要用全局 fetch，需要 Node 18 以上
-                node-version: 20
+                # 除手动运行外都构建 master 的最新提交：排队的运行不会用旧提交把刚替换好的徽章盖回去
+                ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'master' }}
+            - uses: actions/setup-node@v5
+              with:
+                # 与两个 App 仓库一致；更新日志页构建时要用全局 fetch
+                node-version: 22
             - run: npm install
+            - name: 发版后把「待发布」徽章换成版本号
+              # 只从 master 回写，手动运行选了别的分支时不做
+              if: >-
+                github.ref == 'refs/heads/master' && (
+                (github.event_name == 'repository_dispatch' && github.event.action == 'app-released') ||
+                (github.event_name == 'workflow_dispatch' && inputs.platform != 'none'))
+              env:
+                PLATFORM: ${{ github.event.client_payload.platform || inputs.platform }}
+                VERSION: ${{ github.event.client_payload.version || inputs.version }}
+              run: |
+                set -euo pipefail
+                # 脚本只接受 android / desktop 和正式版版本号，其余直接失败；不比已处理版本新的直接跳过
+                node scripts/stamp-since.mjs "$PLATFORM" "$VERSION"
+                # 只提交文档与已处理版本记录：npm install 可能改动 package-lock.json
+                git add -u -- docs
+                if git diff --cached --quiet; then
+                  exit 0
+                fi
+                git config user.name 'github-actions[bot]'
+                git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                git commit -qm "docs: ${PLATFORM} ${VERSION} 已发布，更新版本徽章"
+                # 用 GITHUB_TOKEN 推送不会再触发一次部署，本次构建已经用上了替换后的文件
+                git pull --rebase --autostash -q origin master
+                git push origin HEAD:master
             - run: npm run docs:build
+              env:
+                # 更新日志页经 contents API 读 App 仓库的 changelog（避开 raw 文件的 CDN 缓存）
+                GITHUB_TOKEN: ${{ github.token }}
             - name: Upload Pages artifact
               uses: actions/upload-pages-artifact@v3
               with: 
