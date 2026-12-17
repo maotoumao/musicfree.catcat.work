@@ -19,8 +19,8 @@ export const zhCN = {
       {
         text: '更新日志',
         items: [
-          { text: '安卓版', link: 'https://github.com/maotoumao/MusicFree/blob/master/changelog.md' },
-          { text: '桌面版', link: 'https://github.com/maotoumao/MusicFreeDesktop/blob/master/changelog.md' },
+          { text: '安卓版', link: '/changelog/android' },
+          { text: '桌面版', link: '/changelog/desktop' },
         ],
       },
       {

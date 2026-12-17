@@ -18,8 +18,8 @@ export const en = {
       {
         text: 'Changelog',
         items: [
-          { text: 'Android', link: 'https://github.com/maotoumao/MusicFree/blob/master/changelog.md' },
-          { text: 'Desktop', link: 'https://github.com/maotoumao/MusicFreeDesktop/blob/master/changelog.md' },
+          { text: 'Android', link: '/en/changelog/android' },
+          { text: 'Desktop', link: '/en/changelog/desktop' },
         ],
       },
       {

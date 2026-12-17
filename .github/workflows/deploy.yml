@@ -4,14 +4,25 @@ on:
         branches:
             - master
     workflow_dispatch:
+    # 更新日志页在构建时读取两端 App 仓库的 changelog：那边 master 上的 changelog 一变就发这个事件过来
+    repository_dispatch:
+        types: [changelog-updated]
+    # 兜底：每天重建一次，联动没触发时更新日志页最多晚一天
+    schedule:
+        - cron: '30 20 * * *'
+# 推送、联动、定时可能撞在一起：同一时间只部署一次，后来的排队（排队的只留最新一个），不取消进行中的部署
+concurrency:
+    group: pages
+    cancel-in-progress: false
 jobs:
     buildAndUpdate: 
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v3
-            - uses: actions/setup-node@v3
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
               with:
-                node-version: 16
+                # 更新日志页构建时要用全局 fetch，需要 Node 18 以上
+                node-version: 20
             - run: npm install
             - run: npm run docs:build
             - name: Upload Pages artifact
