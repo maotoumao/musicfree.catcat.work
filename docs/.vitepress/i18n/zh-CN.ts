@@ -19,6 +19,7 @@ export const zhCN = {
         items: [
           { text: '插件开发', link: '/plugin/introduction' },
           { text: '主题包开发（桌面版）', link: '/theme-pack/develop' },
+          { text: '音效包开发', link: '/effect-pack/develop' },
         ],
       },
       { text: '常见问题', link: '/qa/common' },
@@ -64,7 +65,6 @@ export const zhCN = {
           base: '/usage/',
           items: [
             { text: '如何使用音效', link: 'audio-effect' },
-            { text: '音效包格式', link: 'audio-effect-pack' },
           ],
         },
         { text: '❓遇到问题了', link: '/usage/problems' },
@@ -82,6 +82,7 @@ export const zhCN = {
         { text: '主题包开发', link: '/theme-pack/develop' },
         { text: '发布到主题市场', link: '/theme-pack/publish' },
       ],
+      '/effect-pack/': [{ text: '音效包开发', link: '/effect-pack/develop' }],
       '/qa/': [
         { text: '常见问题 - 共有问题', link: '/qa/common' },
         { text: '常见问题 - PC 版', link: '/qa/pc' },

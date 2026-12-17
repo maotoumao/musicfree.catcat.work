@@ -102,4 +102,4 @@ You can export presets from an installed pack or delete the whole pack. After de
 
 ## Make your own effect pack
 
-See [Effect pack format](/en/usage/audio-effect-pack) for the file structure and limits.
+See [Effect pack development](/en/effect-pack/develop) for the file structure and limits.

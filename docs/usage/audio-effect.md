@@ -102,4 +102,4 @@ outline: deep
 
 ## 制作音效包
 
-音效包的文件结构和各项限制见 [音效包格式](/usage/audio-effect-pack)。
+音效包的文件结构和各项限制见 [音效包开发](/effect-pack/develop)。
