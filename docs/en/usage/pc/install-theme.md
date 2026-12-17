@@ -7,6 +7,8 @@ prev: 'Desktop – Install plugins'
 
 Theme packs end in `.mftheme` or `.zip`. Follow the steps below to install one on desktop.
 
+To make your own theme pack, see [Theme pack development](/en/theme-pack/develop).
+
 ![](/public/img/pc-install-theme.png)
 
 ::: info :warning: Older theme packs

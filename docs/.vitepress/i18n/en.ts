@@ -13,13 +13,19 @@ export const en = {
     nav: [
       { text: 'Download', link: '/en/download' },
       { text: 'Guide', link: '/en/usage/mobile/install' },
-      { text: 'Plugin Development', link: '/en/plugin/introduction' },
+      {
+        text: 'Development',
+        items: [
+          { text: 'Plugin Development', link: '/en/plugin/introduction' },
+          { text: 'Theme Pack Development (Desktop)', link: '/en/theme-pack/develop' },
+        ],
+      },
       { text: 'FAQ', link: '/en/qa/common' },
       {
         text: 'Changelog',
         items: [
-          { text: 'Android', link: 'https://github.com/maotoumao/MusicFree/blob/master/changelog.md' },
-          { text: 'Desktop', link: 'https://github.com/maotoumao/MusicFreeDesktop/blob/master/changelog.md' },
+          { text: 'Android', link: '/en/changelog/android' },
+          { text: 'Desktop', link: '/en/changelog/desktop' },
         ],
       },
       {
@@ -70,6 +76,10 @@ export const en = {
         { text: '🔥Develop MusicFree Plugins with AI', link: '/en/plugin/how-to-develop-with-ai' },
         { text: 'Built-in npm Packages', link: '/en/plugin/internal-pkgs' },
         { text: 'Caveats', link: '/en/plugin/caution' },
+      ],
+      '/en/theme-pack/': [
+        { text: 'Theme Pack Development', link: '/en/theme-pack/develop' },
+        { text: 'Publish to the Theme Marketplace', link: '/en/theme-pack/publish' },
       ],
       '/en/qa/': [
         { text: 'FAQ - General', link: '/en/qa/common' },

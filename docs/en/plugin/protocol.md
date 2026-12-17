@@ -538,7 +538,7 @@ Returns the actual playback URL for a song. This function is optional.
 MusicFree calls it when the user plays or downloads a song.
 
 ::: warning
-During playback, MusicFree calls `getMediaSource` for each quality in turn. If it is omitted or yields no usable source, MusicFree then tries `source[q]` and `qualities[q].url` of the input `mediaItem` for each quality, and finally the top-level `url`, when available.
+During playback, MusicFree calls `getMediaSource` for each quality in turn. If it is omitted or yields no usable source, MusicFree then tries `source[q]` <Since desktop="next" /> and `qualities[q].url` of the input `mediaItem` for each quality, and finally the top-level `url`, when available.
 
 The second parameter of `getMediaSource` specifies the audio quality. If you ignore it, every quality will sound the same in the app. If you return a music source only for certain qualities, only those qualities will be available.
 :::
@@ -596,14 +596,14 @@ The function returns a `Promise` that resolves to an object with these fields:
 | :-------------: | :-----------: | :---- |
 | `url` | `string` | The actual media URL |
 | `headers` | `Record<string, string>` | Extra headers needed to request the actual URL. Omit if none are required. |
-| `userAgent` | `string` | User agent needed to request the actual URL. If `headers` already contains `User-Agent` (case-insensitive), that value wins; otherwise this value is used. |
-| `maxAge` | `number` | How long, in seconds, the music source URL can be reused. `0` disables caching and fetches a fresh URL each time. A negative value means the URL remains valid indefinitely. The default is 10 minutes. `Infinity` is the same as indefinitely. This is an upper bound on reusing the URL after playback resolution: MusicFree may reuse it within this time or fetch a fresh one sooner, and results such as quality fallbacks are not guaranteed to be reused. If the URL expires, use its actual lifetime. |
+| `userAgent` | `string` | <Since desktop="next" /> User agent needed to request the actual URL. If `headers` already contains `User-Agent` (case-insensitive), that value wins; otherwise this value is used. |
+| `maxAge` | `number` | <Since desktop="next" /> How long, in seconds, the music source URL can be reused. `0` disables caching and fetches a fresh URL each time. A negative value means the URL remains valid indefinitely. The default is 10 minutes. `Infinity` is the same as indefinitely. This is an upper bound on reusing the URL after playback resolution: MusicFree may reuse it within this time or fetch a fresh one sooner, and results such as quality fallbacks are not guaranteed to be reused. If the URL expires, use its actual lifetime. |
 | `quality` | `string` | Actual audio quality returned. Optional. |
-| `size` | `number` | Audio file size in bytes. Optional. |
+| `size` | `number` | <Since desktop="next" /> Audio file size in bytes. Optional. |
 | `loudness` | `number` | Integrated loudness in LUFS. Optional. See [Loudness and peak](#loudness-peak). |
 | `peak` | `number` | Peak level in dBFS. Optional. See [Loudness and peak](#loudness-peak). |
 
-#### Loudness and peak {#loudness-peak}
+#### Loudness and peak <Since android="next" desktop="next" /> {#loudness-peak}
 
 `loudness` and `peak` are optional and describe only the audio itself. They are independent, so you can provide just one. MusicFree currently only validates them and passes them along with the resolved music source. They are not used for playback processing yet. Both fields accept only finite numbers within the accepted range.
 
@@ -733,7 +733,7 @@ Optional. MusicFree calls this function when the song changes and to fetch the l
 You can return lyrics in either or both of these forms.
 
 - **Line-level lyrics** use the `rawLrc`, `translation`, and `romanization` strings. Each can contain standard line-level LRC or plain text. All client versions can display line-level lyrics.
-- **Structured lyrics** <Badge type="tip" text="New" /> use the `lines` array, which can include word-by-word timing, translations, romanization, singer identifiers, and background vocals. See [Structured / word-by-word lyrics](#structured-lyric) below.
+- **Structured lyrics** <Since android="1.0.1" desktop="1.0.1" /> use the `lines` array, which can include word-by-word timing, translations, romanization, singer identifiers, and background vocals. See [Structured / word-by-word lyrics](#structured-lyric) below.
 
 ::: details Function signature
 
@@ -804,9 +804,9 @@ The function returns a `Promise` that resolves to an object with these fields:
 | :-------------: | :-----------: | :---- |
 | `rawLrc` | `string` | Original lyrics as timestamped text, such as `[00:00.00] First Lyric`, or plain text without timestamps |
 | `translation` | `string` | Translation as timestamped text, such as `[00:00.00] 第一句歌词`, or plain text without timestamps |
-| `romanization` <Badge type="tip" text="New" /> | `string` | Phonetic rendering, such as rōmaji or pinyin. Uses the same format as `translation`. |
-| `lines` <Badge type="tip" text="New" /> | `RawLyricLine[]` | Structured lyrics that can include word-by-word timing. See [Structured / word-by-word lyrics](#structured-lyric). |
-| `lrc` <Badge type="danger" text="Deprecated" /> | `string` | Lyrics file URL from the old protocol. Support varies by client. Use `rawLrc` instead. |
+| `romanization` | `string` | <Since android="1.0.1" desktop="1.0.1" /> Phonetic rendering, such as rōmaji or pinyin. Uses the same format as `translation`. |
+| `lines` | `RawLyricLine[]` | <Since android="1.0.1" desktop="1.0.1" /> Structured lyrics that can include word-by-word timing. See [Structured / word-by-word lyrics](#structured-lyric). |
+| `lrc` | `string` | <Badge type="danger" text="Deprecated" /> Lyrics file URL from the old protocol. Support varies by client. Use `rawLrc` instead. |
 
 Use only standard line-level LRC or plain text in `rawLrc`, `translation`, and `romanization`. Omit inline timestamps such as `<00:01.00>` and use `lines` for word-by-word timing.
 
@@ -833,7 +833,7 @@ module.exports = {
 
 :::
 
-#### Structured / word-by-word lyrics (lines) <Badge type="tip" text="New" /> {#structured-lyric}
+#### Structured / word-by-word lyrics (lines) <Since android="1.0.1" desktop="1.0.1" /> {#structured-lyric}
 
 Add `lines` to the result if your music source provides timing for individual characters or words, or if you want to identify different singers in a duet or mark background vocals.
 
@@ -912,7 +912,7 @@ The client makes no attempt to repair invalid data. It falls back from timed fra
 | `end` isn't a number or is less than `start` | Treats `end` as omitted |
 | A time has a fractional part | Rounds to the nearest whole millisecond |
 
-##### Host capabilities (env.capabilities) <Badge type="tip" text="New" /> {#env-capabilities}
+##### Host capabilities (env.capabilities) <Since android="1.0.1" desktop="1.0.1" /> {#env-capabilities}
 
 Use `env.capabilities` on the global `env` variable to check which features the host (the client running the plugin) supports. On clients that support structured lyrics, `env.capabilities.structuredLyric` is `true`.
 

@@ -7,6 +7,8 @@ prev: '桌面版-如何安装插件'
 
 主题包以 `.mftheme` 或者 `.zip` 结尾。桌面版安装主题包具体操作如下：
 
+想自己制作主题包，看 [主题包开发](/theme-pack/develop)。
+
 ![](/public/img/pc-install-theme.png)
 
 ::: info :warning: 旧版主题包

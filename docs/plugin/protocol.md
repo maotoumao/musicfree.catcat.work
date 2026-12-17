@@ -538,7 +538,7 @@ module.exports = {
 当用户在 app 内点击播放、下载时调用。
 
 ::: warning
-播放时先按音质依次调用 `getMediaSource`；函数缺失或都拿不到可用音源时，再逐档尝试 `mediaItem` 的 `source[q]`、`qualities[q].url`，最后用顶层 `url`（如有）作为真实音源。
+播放时先按音质依次调用 `getMediaSource`；函数缺失或都拿不到可用音源时，再逐档尝试 `mediaItem` 的 `source[q]` <Since desktop="next" />、`qualities[q].url`，最后用顶层 `url`（如有）作为真实音源。
 
 `getMediaSource` 的第二个参数为音质。如果你在函数内没有针对这个参数做判断，APP 内的表现会是所有的音质都相同；如果你只针对特定的音质返回了音乐源，APP 内的表现会是只有特定音质的音频。
 :::
@@ -596,14 +596,14 @@ type getMediaSource = (
 | :-------------: | :-----------: | :---- |
 | `url` | `string` | 媒体对象的真实 `url` |
 | `headers`| `Record<string, string>` | 请求真实 `url` 时需要的一些额外请求头，如果没有可省略 |
-| `userAgent`| `string` | 请求真实 `url` 时需要的 `userAgent`。`headers` 里已有 `User-Agent`（不区分大小写）时以 `headers` 为准，否则使用这里的值 |
-| `maxAge` | `number` | 音源 URL 可以重复使用的时间，单位为秒。`0` 表示不缓存，每次都重新获取；负数表示永久有效；不填默认为 10 分钟；`Infinity` 等同于永久。这是播放解析时链接的复用上限：客户端可以在这个时间内复用链接，也可能提前重新获取，音质回退等结果不保证会被复用。如果音源 URL 有过期时间，可以按实际的有效期填写 |
+| `userAgent`| `string` | <Since desktop="next" /> 请求真实 `url` 时需要的 `userAgent`。`headers` 里已有 `User-Agent`（不区分大小写）时以 `headers` 为准，否则使用这里的值 |
+| `maxAge` | `number` | <Since desktop="next" /> 音源 URL 可以重复使用的时间，单位为秒。`0` 表示不缓存，每次都重新获取；负数表示永久有效；不填默认为 10 分钟；`Infinity` 等同于永久。这是播放解析时链接的复用上限：客户端可以在这个时间内复用链接，也可能提前重新获取，音质回退等结果不保证会被复用。如果音源 URL 有过期时间，可以按实际的有效期填写 |
 | `quality` | `string` | 实际返回的音质，可省略 |
-| `size` | `number` | 音频文件大小，单位为字节，可省略 |
+| `size` | `number` | <Since desktop="next" /> 音频文件大小，单位为字节，可省略 |
 | `loudness` | `number` | 积分响度，单位 LUFS，可省略，详见 [响度与峰值](#loudness-peak) |
 | `peak` | `number` | 峰值，单位 dBFS，可省略，详见 [响度与峰值](#loudness-peak) |
 
-#### 响度与峰值 {#loudness-peak}
+#### 响度与峰值 <Since android="next" desktop="next" /> {#loudness-peak}
 
 `loudness` 和 `peak` 都是可选字段，只描述音频本身，两者相互独立，可以只填其中一个。目前 MusicFree 只校验这两个值并随音源解析结果传递，暂未用于播放处理。两个字段都只接受范围内的有限数。
 
@@ -733,7 +733,7 @@ module.exports = {
 歌词有两种返回方式，可以同时使用：
 
 - **行级歌词**：`rawLrc`、`translation`、`romanization` 三个字符串，内容是标准的行级 LRC 或纯文本。所有版本的客户端都能显示。
-- **结构化歌词** <Badge type="tip" text="新增" />：`lines` 数组，可以携带逐字时间、译文、音译、演唱者、背景人声等信息，详见下文 [结构化 / 逐字歌词](#structured-lyric)。
+- **结构化歌词** <Since android="1.0.1" desktop="1.0.1" />：`lines` 数组，可以携带逐字时间、译文、音译、演唱者、背景人声等信息，详见下文 [结构化 / 逐字歌词](#structured-lyric)。
 
 ::: details 函数签名
 
@@ -804,9 +804,9 @@ type getLyric = (musicItem: IMusicItem) => Promise<ILyricSource | null>;
 | :-------------: | :-----------: | :---- |
 | `rawLrc`| `string` | 原文。带时间戳的文本格式的歌词文件，如 `[00:00.00] First Lyric`；也可以是不带时间戳的纯文本 |
 | `translation`| `string` | 译文。带时间戳的文本格式的翻译文件，如 `[00:00.00] 第一句歌词`；也可以是不带时间戳的纯文本 |
-| `romanization` <Badge type="tip" text="新增" /> | `string` | 音译（如罗马音、拼音）。格式与 `translation` 相同 |
-| `lines` <Badge type="tip" text="新增" /> | `RawLyricLine[]` | 结构化歌词，可以携带逐字时间。详见 [结构化 / 逐字歌词](#structured-lyric) |
-| `lrc` <Badge type="danger" text="已废弃" /> | `string` | 旧协议遗留的歌词文件 URL，不保证各端都会读取，请改用 `rawLrc` |
+| `romanization` | `string` | <Since android="1.0.1" desktop="1.0.1" /> 音译（如罗马音、拼音）。格式与 `translation` 相同 |
+| `lines` | `RawLyricLine[]` | <Since android="1.0.1" desktop="1.0.1" /> 结构化歌词，可以携带逐字时间。详见 [结构化 / 逐字歌词](#structured-lyric) |
+| `lrc` | `string` | <Badge type="danger" text="已废弃" /> 旧协议遗留的歌词文件 URL，不保证各端都会读取，请改用 `rawLrc` |
 
 `rawLrc`、`translation`、`romanization` 只能是标准的行级 LRC 或纯文本，不要带行内时间标记（如 `<00:01.00>`）或其他格式；逐字时间请通过 `lines` 返回。
 
@@ -833,7 +833,7 @@ module.exports = {
 
 :::
 
-#### 结构化 / 逐字歌词 (lines) <Badge type="tip" text="新增" /> {#structured-lyric}
+#### 结构化 / 逐字歌词 (lines) <Since android="1.0.1" desktop="1.0.1" /> {#structured-lyric}
 
 如果音源能提供逐字时间（每个字或每个词什么时候唱），或者想区分对唱的演唱者、标出背景人声，可以在返回值里加上 `lines`。
 
@@ -912,7 +912,7 @@ module.exports = {
 | `end` 不是数字，或者小于 `start` | 当作没有填 `end` |
 | 时间带小数 | 四舍五入到整数毫秒 |
 
-##### 宿主能力 (env.capabilities) <Badge type="tip" text="新增" /> {#env-capabilities}
+##### 宿主能力 (env.capabilities) <Since android="1.0.1" desktop="1.0.1" /> {#env-capabilities}
 
 插件可以通过全局变量 `env` 上的 `env.capabilities` 判断宿主（也就是运行插件的客户端）支持哪些能力。支持结构化歌词的客户端中，`env.capabilities.structuredLyric` 为 `true`。
 
