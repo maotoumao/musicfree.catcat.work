@@ -83,7 +83,7 @@ Each message has a different cause:
 
 - **Download failed. Check your network.**: Downloading from a link failed. Check the link and your connection, then try again.
 
-If the import confirmation says some presets will be skipped, only those presets have problems, and the rest import normally. For all limits, see [Effect pack format](/en/usage/audio-effect-pack).
+If the import confirmation says some presets will be skipped, only those presets have problems, and the rest import normally. For all limits, see [Effect pack development](/en/effect-pack/develop).
 
 ## Music gets quieter when effects are on
 

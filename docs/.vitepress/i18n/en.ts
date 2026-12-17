@@ -18,6 +18,7 @@ export const en = {
         items: [
           { text: 'Plugin Development', link: '/en/plugin/introduction' },
           { text: 'Theme Pack Development (Desktop)', link: '/en/theme-pack/develop' },
+          { text: 'Effect Pack Development', link: '/en/effect-pack/develop' },
         ],
       },
       { text: 'FAQ', link: '/en/qa/common' },
@@ -63,7 +64,6 @@ export const en = {
           base: '/en/usage/',
           items: [
             { text: 'Use Sound Effects', link: 'audio-effect' },
-            { text: 'Effect Pack Format', link: 'audio-effect-pack' },
           ],
         },
         { text: '❓Having Problems?', link: '/en/usage/problems' },
@@ -81,6 +81,7 @@ export const en = {
         { text: 'Theme Pack Development', link: '/en/theme-pack/develop' },
         { text: 'Publish to the Theme Marketplace', link: '/en/theme-pack/publish' },
       ],
+      '/en/effect-pack/': [{ text: 'Effect Pack Development', link: '/en/effect-pack/develop' }],
       '/en/qa/': [
         { text: 'FAQ - General', link: '/en/qa/common' },
         { text: 'FAQ - Desktop', link: '/en/qa/pc' },
