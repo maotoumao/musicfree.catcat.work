@@ -14,7 +14,13 @@ export const zhCN = {
     nav: [
       { text: '下载', link: '/download' },
       { text: '使用指南', link: '/usage/mobile/install' },
-      { text: '插件开发', link: '/plugin/introduction' },
+      {
+        text: '开发',
+        items: [
+          { text: '插件开发', link: '/plugin/introduction' },
+          { text: '主题包开发（桌面版）', link: '/theme-pack/develop' },
+        ],
+      },
       { text: '常见问题', link: '/qa/common' },
       {
         text: '更新日志',
@@ -71,6 +77,10 @@ export const zhCN = {
         { text: '🔥用 AI 开发 MusicFree 插件', link: '/plugin/how-to-develop-with-ai' },
         { text: '内置的 npm 包', link: '/plugin/internal-pkgs' },
         { text: '注意事项', link: '/plugin/caution' },
+      ],
+      '/theme-pack/': [
+        { text: '主题包开发', link: '/theme-pack/develop' },
+        { text: '发布到主题市场', link: '/theme-pack/publish' },
       ],
       '/qa/': [
         { text: '常见问题 - 共有问题', link: '/qa/common' },
