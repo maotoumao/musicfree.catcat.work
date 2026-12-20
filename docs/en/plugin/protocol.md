@@ -603,7 +603,7 @@ The function returns a `Promise` that resolves to an object with these fields:
 | `loudness` | `number` | Integrated loudness in LUFS. Optional. See [Loudness and peak](#loudness-peak). |
 | `peak` | `number` | Peak level in dBFS. Optional. See [Loudness and peak](#loudness-peak). |
 
-#### Loudness and peak <Since android="next" desktop="1.0.2" /> {#loudness-peak}
+#### Loudness and peak <Since android="1.0.2" desktop="1.0.2" /> {#loudness-peak}
 
 `loudness` and `peak` are optional and describe only the audio itself. They are independent, so you can provide just one. MusicFree currently only validates them and passes them along with the resolved music source. They are not used for playback processing yet. Both fields accept only finite numbers within the accepted range.
 

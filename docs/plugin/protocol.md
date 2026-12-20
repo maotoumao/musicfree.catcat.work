@@ -603,7 +603,7 @@ type getMediaSource = (
 | `loudness` | `number` | 积分响度，单位 LUFS，可省略，详见 [响度与峰值](#loudness-peak) |
 | `peak` | `number` | 峰值，单位 dBFS，可省略，详见 [响度与峰值](#loudness-peak) |
 
-#### 响度与峰值 <Since android="next" desktop="1.0.2" /> {#loudness-peak}
+#### 响度与峰值 <Since android="1.0.2" desktop="1.0.2" /> {#loudness-peak}
 
 `loudness` 和 `peak` 都是可选字段，只描述音频本身，两者相互独立，可以只填其中一个。目前 MusicFree 只校验这两个值并随音源解析结果传递，暂未用于播放处理。两个字段都只接受范围内的有限数。
 
