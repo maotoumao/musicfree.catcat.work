@@ -538,7 +538,7 @@ Returns the actual playback URL for a song. This function is optional.
 MusicFree calls it when the user plays or downloads a song.
 
 ::: warning
-During playback, MusicFree calls `getMediaSource` for each quality in turn. If it is omitted or yields no usable source, MusicFree then tries `source[q]` <Since desktop="next" /> and `qualities[q].url` of the input `mediaItem` for each quality, and finally the top-level `url`, when available.
+During playback, MusicFree calls `getMediaSource` for each quality in turn. If it is omitted or yields no usable source, MusicFree then tries `source[q]` <Since desktop="1.0.2" /> and `qualities[q].url` of the input `mediaItem` for each quality, and finally the top-level `url`, when available.
 
 The second parameter of `getMediaSource` specifies the audio quality. If you ignore it, every quality will sound the same in the app. If you return a music source only for certain qualities, only those qualities will be available.
 :::
@@ -596,14 +596,14 @@ The function returns a `Promise` that resolves to an object with these fields:
 | :-------------: | :-----------: | :---- |
 | `url` | `string` | The actual media URL |
 | `headers` | `Record<string, string>` | Extra headers needed to request the actual URL. Omit if none are required. |
-| `userAgent` | `string` | <Since desktop="next" /> User agent needed to request the actual URL. If `headers` already contains `User-Agent` (case-insensitive), that value wins; otherwise this value is used. |
-| `maxAge` | `number` | <Since desktop="next" /> How long, in seconds, the music source URL can be reused. `0` disables caching and fetches a fresh URL each time. A negative value means the URL remains valid indefinitely. The default is 10 minutes. `Infinity` is the same as indefinitely. This is an upper bound on reusing the URL after playback resolution: MusicFree may reuse it within this time or fetch a fresh one sooner, and results such as quality fallbacks are not guaranteed to be reused. If the URL expires, use its actual lifetime. |
+| `userAgent` | `string` | <Since desktop="1.0.2" /> User agent needed to request the actual URL. If `headers` already contains `User-Agent` (case-insensitive), that value wins; otherwise this value is used. |
+| `maxAge` | `number` | <Since desktop="1.0.2" /> How long, in seconds, the music source URL can be reused. `0` disables caching and fetches a fresh URL each time. A negative value means the URL remains valid indefinitely. The default is 10 minutes. `Infinity` is the same as indefinitely. This is an upper bound on reusing the URL after playback resolution: MusicFree may reuse it within this time or fetch a fresh one sooner, and results such as quality fallbacks are not guaranteed to be reused. If the URL expires, use its actual lifetime. |
 | `quality` | `string` | Actual audio quality returned. Optional. |
-| `size` | `number` | <Since desktop="next" /> Audio file size in bytes. Optional. |
+| `size` | `number` | <Since desktop="1.0.2" /> Audio file size in bytes. Optional. |
 | `loudness` | `number` | Integrated loudness in LUFS. Optional. See [Loudness and peak](#loudness-peak). |
 | `peak` | `number` | Peak level in dBFS. Optional. See [Loudness and peak](#loudness-peak). |
 
-#### Loudness and peak <Since android="next" desktop="next" /> {#loudness-peak}
+#### Loudness and peak <Since android="next" desktop="1.0.2" /> {#loudness-peak}
 
 `loudness` and `peak` are optional and describe only the audio itself. They are independent, so you can provide just one. MusicFree currently only validates them and passes them along with the resolved music source. They are not used for playback processing yet. Both fields accept only finite numbers within the accepted range.
 

@@ -538,7 +538,7 @@ module.exports = {
 当用户在 app 内点击播放、下载时调用。
 
 ::: warning
-播放时先按音质依次调用 `getMediaSource`；函数缺失或都拿不到可用音源时，再逐档尝试 `mediaItem` 的 `source[q]` <Since desktop="next" />、`qualities[q].url`，最后用顶层 `url`（如有）作为真实音源。
+播放时先按音质依次调用 `getMediaSource`；函数缺失或都拿不到可用音源时，再逐档尝试 `mediaItem` 的 `source[q]` <Since desktop="1.0.2" />、`qualities[q].url`，最后用顶层 `url`（如有）作为真实音源。
 
 `getMediaSource` 的第二个参数为音质。如果你在函数内没有针对这个参数做判断，APP 内的表现会是所有的音质都相同；如果你只针对特定的音质返回了音乐源，APP 内的表现会是只有特定音质的音频。
 :::
@@ -596,14 +596,14 @@ type getMediaSource = (
 | :-------------: | :-----------: | :---- |
 | `url` | `string` | 媒体对象的真实 `url` |
 | `headers`| `Record<string, string>` | 请求真实 `url` 时需要的一些额外请求头，如果没有可省略 |
-| `userAgent`| `string` | <Since desktop="next" /> 请求真实 `url` 时需要的 `userAgent`。`headers` 里已有 `User-Agent`（不区分大小写）时以 `headers` 为准，否则使用这里的值 |
-| `maxAge` | `number` | <Since desktop="next" /> 音源 URL 可以重复使用的时间，单位为秒。`0` 表示不缓存，每次都重新获取；负数表示永久有效；不填默认为 10 分钟；`Infinity` 等同于永久。这是播放解析时链接的复用上限：客户端可以在这个时间内复用链接，也可能提前重新获取，音质回退等结果不保证会被复用。如果音源 URL 有过期时间，可以按实际的有效期填写 |
+| `userAgent`| `string` | <Since desktop="1.0.2" /> 请求真实 `url` 时需要的 `userAgent`。`headers` 里已有 `User-Agent`（不区分大小写）时以 `headers` 为准，否则使用这里的值 |
+| `maxAge` | `number` | <Since desktop="1.0.2" /> 音源 URL 可以重复使用的时间，单位为秒。`0` 表示不缓存，每次都重新获取；负数表示永久有效；不填默认为 10 分钟；`Infinity` 等同于永久。这是播放解析时链接的复用上限：客户端可以在这个时间内复用链接，也可能提前重新获取，音质回退等结果不保证会被复用。如果音源 URL 有过期时间，可以按实际的有效期填写 |
 | `quality` | `string` | 实际返回的音质，可省略 |
-| `size` | `number` | <Since desktop="next" /> 音频文件大小，单位为字节，可省略 |
+| `size` | `number` | <Since desktop="1.0.2" /> 音频文件大小，单位为字节，可省略 |
 | `loudness` | `number` | 积分响度，单位 LUFS，可省略，详见 [响度与峰值](#loudness-peak) |
 | `peak` | `number` | 峰值，单位 dBFS，可省略，详见 [响度与峰值](#loudness-peak) |
 
-#### 响度与峰值 <Since android="next" desktop="next" /> {#loudness-peak}
+#### 响度与峰值 <Since android="next" desktop="1.0.2" /> {#loudness-peak}
 
 `loudness` 和 `peak` 都是可选字段，只描述音频本身，两者相互独立，可以只填其中一个。目前 MusicFree 只校验这两个值并随音源解析结果传递，暂未用于播放处理。两个字段都只接受范围内的有限数。
 
