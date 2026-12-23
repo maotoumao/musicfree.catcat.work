@@ -86,7 +86,7 @@ All songs in the MusicFree protocol should conform to `IMusicItem`.
 
 Each quality entry in `source` has the same fields as the return value of [Get the music source](./protocol.md#get-media-source), including the optional `loudness` and `peak`. `url` may be omitted, but only sources with a non-empty `url` are usable.
 
-During playback, MusicFree picks the source in this order: the return value of `getMediaSource` first. If it yields no usable source, MusicFree tries `source[q]` and then `qualities[q].url` for each quality in the fallback order, and finally the top-level `url`. Downloads: Android calls only `getMediaSource`. When `getMediaSource` yields nothing, the desktop app falls back to the item's own direct links (`source[q]`, `qualities[q].url`, then the top-level `url`), and accepts only http(s) direct links, not HLS or DASH.
+During playback, MusicFree picks the source in this order: the return value of `getMediaSource` first. If it yields no usable source, MusicFree tries `source[q]` and then `qualities[q].url` for each quality in the fallback order, and finally the top-level `url`. Downloads follow the same order but accept only direct http(s) links, not HLS or DASH. Android 1.0.2 and earlier use only `getMediaSource` for downloads.
 
 ## Artist type: IArtistItem
 

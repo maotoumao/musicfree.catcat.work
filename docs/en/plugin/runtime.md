@@ -28,7 +28,7 @@ Plugins can't access app internals, native modules, Node.js, or Electron APIs. T
 
 ## Network requests {#network}
 
-Only HTTP and HTTPS are supported. Requests bypass the HTTP cache. Ordinary requests use `Accept-Encoding: gzip` by default. You can override the default `User-Agent`, `MusicFree/<version>`.
+Only HTTP and HTTPS are supported. Requests bypass the HTTP cache. On iOS, plugins can request only `https://` URLs and `http://` URLs on the local network. Ordinary requests use `Accept-Encoding: gzip` by default. You can override the default `User-Agent`, `MusicFree/<version>`.
 
 - Each plugin has its own `axios` instance with a **2-second** default timeout. For a longer timeout, use `axios.get(url, { timeout: 5000 })`. For timeouts or refused connections, check `error.code` (`ERR_NETWORK`) and `error.cause`.
 - By default, `axios` follows up to 20 redirects and reports `ERR_FR_TOO_MANY_REDIRECTS` if it exceeds the limit. Read the final URL from `res.request.responseURL` or `res.request.res.responseUrl`.
@@ -109,7 +109,7 @@ For objects, include a data version and use `JSON.stringify`. Treat unreadable d
 
 Exceeding the computation limit restarts the runtime. Other plugins sharing it may need to reload. An interrupted plugin stays available. The plugin list shows how many times in a row it has failed, and the count resets after any successful method call. Interruptions caused by the 30-second limit on mobile aren't counted.
 
-Waiting for the network counts toward the call's time limit but uses no computation time. During playback, each source or lyrics lookup has a 10-second limit. Searching for an alternative source on mobile has an 8-second limit. User-initiated searches have no additional time limit. Increasing the `axios` timeout won't extend these limits.
+Waiting for the network counts toward the call's time limit but uses no computation time. During playback, each source or lyrics lookup has a 10-second limit. Searching for an alternative source has an 8-second limit. User-initiated searches have no additional time limit. Increasing the `axios` timeout won't extend these limits.
 
 ## Patterns to avoid {#pitfalls}
 

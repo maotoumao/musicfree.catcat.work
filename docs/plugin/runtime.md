@@ -28,7 +28,7 @@ outline: deep
 
 ## 网络请求 {#network}
 
-只支持 HTTP 和 HTTPS，不使用 HTTP 缓存。普通请求默认使用 `Accept-Encoding: gzip` 和 `User-Agent: MusicFree/<版本号>`，可以自行设置 `User-Agent`。
+只支持 HTTP 和 HTTPS，不使用 HTTP 缓存。iOS 版只能请求 `https://` 地址和本地网络里的 `http://` 地址。普通请求默认使用 `Accept-Encoding: gzip` 和 `User-Agent: MusicFree/<版本号>`，可以自行设置 `User-Agent`。
 
 - 每个插件有自己的 `axios` 实例，默认超时 **2 秒**。需要更久可以写 `axios.get(url, { timeout: 5000 })`。超时或连接被拒绝时，检查 `error.code`（`ERR_NETWORK`）和 `error.cause`。
 - `axios` 默认跟随重定向，最多 20 次，超限报 `ERR_FR_TOO_MANY_REDIRECTS`。最终地址可读 `res.request.responseURL` 或 `res.request.res.responseUrl`。
@@ -109,7 +109,7 @@ function readProgress() {
 
 计算超限会重建运行时，共用它的其他插件也可能需要重新加载。被中断的插件仍可使用，插件列表会显示连续异常次数，任意一次方法调用成功后清零。手机端因连续执行约 30 秒而中断的不计入次数。
 
-等待网络的时间计入调用时限，不计入连续计算时间。播放时单次取音源、取歌词各限 10 秒，手机端换源搜索限 8 秒。用户主动搜索没有额外的调用时限。调大 `axios` 的 `timeout` 不会延长这些时限。
+等待网络的时间计入调用时限，不计入连续计算时间。播放时单次取音源、取歌词各限 10 秒，换源搜索限 8 秒。用户主动搜索没有额外的调用时限。调大 `axios` 的 `timeout` 不会延长这些时限。
 
 ## 哪些写法不可靠 {#pitfalls}
 

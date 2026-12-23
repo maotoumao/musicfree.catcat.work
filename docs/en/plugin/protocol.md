@@ -169,9 +169,9 @@ module.exports = {
 
 ### Compatible Android app version (appVersion) <Badge type="danger" text="Deprecated" /> <Badge type="tip" text="Optional" />
 
-Omit this field if possible. It specifies the compatible app versions and defaults to `">0.0.0"`, meaning all versions are supported. It also follows semantic versioning.
+You don't need to set this field. Newer Android and desktop versions ignore it.
 
-Android prevents installation if the installed app version doesn't meet this constraint. Enable **Ignore the plugin's app compatibility requirement** in Settings to skip the check. The desktop app ignores this field.
+Android 1.0.2 and earlier check this field. If the range you set doesn't include the user's app version, the plugin may not install or work.
 
 ::: details 🌰 Example
 
@@ -193,10 +193,9 @@ An optional URL that points directly to the plugin's `js` file, for example `htt
 ::: tip
 When this field is set, the plugin page shows an **Update Plugin** button.
 
-Clicking **Update Plugin** fetches the file at `srcUrl` and compares its `version` with the installed version:
+Clicking **Update Plugin** fetches the file at `srcUrl` and compares its `version` with the installed version. If the remote plugin's contents have changed and its version is `>=` the installed version, MusicFree replaces the installed plugin with it. Automatic updates follow the same rule.
 
-- Android: If the remote plugin's contents have changed and its version is `>=` the installed version, MusicFree downloads it and replaces the installed plugin automatically.
-- Desktop: MusicFree updates the plugin only if the remote version is `>` the installed version. Increase the version number with each release.
+Desktop 1.0.2 and earlier update the plugin only if the remote version is `>` the installed version, so increase the version number with each release.
 
 On Android, when you install a plugin from a link, MusicFree gives that link priority as the update URL.
 :::
@@ -378,9 +377,9 @@ Older versions used `"sheet"` as the playlist search type. Newer versions use `"
 
 - If the array contains `"sheet"`, MusicFree passes `"sheet"` as the `type` when searching for playlists.
 - If the array contains `"playlist"`, MusicFree passes `"playlist"` as the `type` when searching for playlists.
-- If the field is omitted, Android passes `"playlist"` and desktop passes `"sheet"`.
+- If the field is omitted, MusicFree passes `"playlist"` first. If that fails or finds no playlists, it tries `"sheet"` and remembers whichever works until the app restarts.
 
-Set this field to make playlist search behavior explicit.
+Desktop 1.0.2 and earlier pass only `"sheet"` when the field is omitted, so we recommend setting it.
 :::
 
 ::: details 🌰 Example
@@ -1560,7 +1559,9 @@ The function takes two parameters:
 | `page` | `number` | Page number, starting at `1` |
 
 :::warning
-On desktop, there is a default tag whose ID is an empty string, typically used to return the default recommended playlists. On Android, the app selects the first tag returned by `getRecommendPlaylistTags` by default.
+The first category is always **Default**. When the user opens recommended playlists, MusicFree first calls this method with `{ id: "", title: "" }` as the `tag`. Handle an empty `id`, typically by returning your default recommended playlists.
+
+Android 1.0.2 and earlier select the first tag returned by `getRecommendPlaylistTags` by default.
 :::
 
 - Return value
