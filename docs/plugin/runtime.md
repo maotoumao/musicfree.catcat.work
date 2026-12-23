@@ -4,7 +4,7 @@ outline: deep
 
 # 运行环境 <Since android="next" desktop="next" />
 
-插件的 JavaScript 运行环境与 App 隔离。MusicFree 最多使用 4 个运行时，共用一个运行时的插件也共用全局对象。**不要往 `globalThis`、`window` 或 `self` 上写数据**，也不要修改内置对象的原型或共享库。
+插件的 JavaScript 运行环境与 App 隔离。已安装的插件最多分在 4 个运行时里，共用一个运行时的插件也共用全局对象。**不要往 `globalThis`、`window` 或 `self` 上写数据**，也不要修改内置对象的原型或共享库。
 
 两端都用严格模式执行 CommonJS 模块。用 `module.exports` 导出插件。MusicFree 只识别加载结束时已经定义好的方法。
 
@@ -30,7 +30,7 @@ outline: deep
 
 只支持 HTTP 和 HTTPS，不使用 HTTP 缓存。普通请求默认使用 `Accept-Encoding: gzip` 和 `User-Agent: MusicFree/<版本号>`，可以自行设置 `User-Agent`。
 
-- 每个插件有自己的 `axios` 实例，默认超时 **2 秒**。需要更久可以写 `axios.get(url, { timeout: 5000 })`。超时、连接被拒绝或地址协议不支持时，检查 `error.code`（`ERR_NETWORK`）和 `error.cause`。
+- 每个插件有自己的 `axios` 实例，默认超时 **2 秒**。需要更久可以写 `axios.get(url, { timeout: 5000 })`。超时或连接被拒绝时，检查 `error.code`（`ERR_NETWORK`）和 `error.cause`。
 - `axios` 默认跟随重定向，最多 20 次，超限报 `ERR_FR_TOO_MANY_REDIRECTS`。最终地址可读 `res.request.responseURL` 或 `res.request.res.responseUrl`。
 
 想自己处理 3xx，把 `maxRedirects` 设为 `0`，并用 `validateStatus` 接受 3xx 响应。
@@ -105,7 +105,7 @@ function readProgress() {
 | 加载插件 | 10 秒。超时后，本次启动内不再自动加载该插件 |
 | 连续计算 | 手机端限 10 秒 CPU 时间，连续执行约 30 秒也会中断。桌面端连续约 5 秒无响应就会中断 |
 | 网络请求 | 每次最长 120 秒，响应最大 32 MB。同时最多 64 个请求，同一主机最多 5 个 |
-| 方法返回值 | 最大 16 MB，最深 64 层，其中 `ArrayBuffer` 和 `TypedArray` 合计最多 1 MB |
+| 方法返回值 | 按估算最大 16 MB，最深 64 层，其中 `ArrayBuffer` 和 `TypedArray` 合计最多 1 MB |
 
 计算超限会重建运行时，共用它的其他插件也可能需要重新加载。一次启动内，同一插件因 CPU 超限（手机端）或无响应（桌面端）被中断两次，会停用到下次启动。
 

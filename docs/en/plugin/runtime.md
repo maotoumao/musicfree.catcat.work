@@ -4,7 +4,7 @@ outline: deep
 
 # Plugin runtime <Since android="next" desktop="next" />
 
-Plugins run in JavaScript runtimes separate from the app. MusicFree uses up to four runtimes, so several plugins may share a global object. **Keep data off `globalThis`, `window`, and `self`.** Leave built-in prototypes and shared libraries unchanged.
+Plugins run in JavaScript runtimes separate from the app. Installed plugins share up to four runtimes, so several plugins may share a global object. **Keep data off `globalThis`, `window`, and `self`.** Leave built-in prototypes and shared libraries unchanged.
 
 Both platforms run CommonJS modules in strict mode. Export your plugin with `module.exports`. Define all methods before the module finishes loading. MusicFree won't pick up methods added later.
 
@@ -30,7 +30,7 @@ Plugins can't access app internals, native modules, Node.js, or Electron APIs. T
 
 Only HTTP and HTTPS are supported. Requests bypass the HTTP cache. Ordinary requests use `Accept-Encoding: gzip` by default. You can override the default `User-Agent`, `MusicFree/<version>`.
 
-- Each plugin has its own `axios` instance with a **2-second** default timeout. For a longer timeout, use `axios.get(url, { timeout: 5000 })`. For timeouts, refused connections, or unsupported protocols, check `error.code` (`ERR_NETWORK`) and `error.cause`.
+- Each plugin has its own `axios` instance with a **2-second** default timeout. For a longer timeout, use `axios.get(url, { timeout: 5000 })`. For timeouts or refused connections, check `error.code` (`ERR_NETWORK`) and `error.cause`.
 - By default, `axios` follows up to 20 redirects and reports `ERR_FR_TOO_MANY_REDIRECTS` if it exceeds the limit. Read the final URL from `res.request.responseURL` or `res.request.res.responseUrl`.
 
 To handle 3xx responses yourself, set `maxRedirects` to `0` and accept 3xx status codes with `validateStatus`.
@@ -105,7 +105,7 @@ For objects, include a data version and use `JSON.stringify`. Treat unreadable d
 | Loading | 10 seconds. After a timeout, MusicFree won't automatically load that plugin again until the next app start. |
 | Continuous computation | Mobile allows 10 seconds of CPU time or about 30 seconds of uninterrupted execution, whichever comes first. Desktop interrupts the plugin after about 5 seconds without a response. |
 | Requests | 120 seconds per request, 32 MB per response. Up to 64 simultaneous requests in total and 5 per host. |
-| Method result | Up to 16 MB and 64 levels deep, including up to 1 MB of `ArrayBuffer` and typed array data in total. |
+| Method result | Up to an estimated 16 MB and 64 levels deep, including up to 1 MB of `ArrayBuffer` and typed array data in total. |
 
 Exceeding the computation limit restarts the runtime. Other plugins sharing it may need to reload. Two CPU timeouts on mobile or two stalls on desktop in one app session suspend the plugin until the next start.
 
