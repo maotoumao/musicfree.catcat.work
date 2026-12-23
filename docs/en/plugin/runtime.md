@@ -102,12 +102,12 @@ For objects, include a data version and use `JSON.stringify`. Treat unreadable d
 
 | Operation | Limit |
 | --- | --- |
-| Loading | 10 seconds. After a timeout, MusicFree won't automatically load that plugin again until the next app start. |
+| Loading | 10 seconds. After a timeout, MusicFree won't load that plugin again until you update it, turn it off and on in the plugin manager, or restart the app. |
 | Continuous computation | Mobile allows 10 seconds of CPU time or about 30 seconds of uninterrupted execution, whichever comes first. Desktop interrupts the plugin after about 5 seconds without a response. |
 | Requests | 120 seconds per request, 32 MB per response. Up to 64 simultaneous requests in total and 5 per host. |
 | Method result | Up to an estimated 16 MB and 64 levels deep, including up to 1 MB of `ArrayBuffer` and typed array data in total. |
 
-Exceeding the computation limit restarts the runtime. Other plugins sharing it may need to reload. Two CPU timeouts on mobile or two stalls on desktop in one app session suspend the plugin until the next start.
+Exceeding the computation limit restarts the runtime. Other plugins sharing it may need to reload. An interrupted plugin stays available. The plugin list shows how many times in a row it has failed, and the count resets after any successful method call.
 
 Waiting for the network counts toward the call's time limit but uses no computation time. During playback, each source or lyrics lookup has a 10-second limit. Searching for an alternative source on mobile has an 8-second limit. User-initiated searches have no additional time limit. Increasing the `axios` timeout won't extend these limits.
 
