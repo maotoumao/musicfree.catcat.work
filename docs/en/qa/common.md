@@ -49,6 +49,24 @@ When installing from a URL, enter a **link ending in `.json` or `.js`**, rather 
 
 If the URL is correct and points to a MusicFree plugin, a network error may be the cause. Try again later, or download the plugin and install it from a local file.
 
+## What do the plugin list messages mean? <Since android="next" desktop="next" />
+
+These messages appear when a plugin has trouble loading or running. Your playlists and other data aren't affected.
+
+- **This plugin has failed x times in a row**: The plugin froze or crashed, so MusicFree interrupted it. It stays on and you can keep using it. The message disappears after the plugin runs successfully once. If the number keeps going up, update the plugin or contact its author.
+
+- **Failed to load. Turn it off and on to retry**: The plugin took too long to load or couldn't be read. Turn it off and on in the plugin manager, or restart MusicFree.
+
+- **Failed to parse plugin**: The plugin file has an error or uses something this version doesn't support. Update the plugin or contact its author.
+
+## Some plugins stopped working after an update <Since android="next" desktop="next" />
+
+MusicFree now runs plugins separately from the app. Plugins can no longer read or change the app's own data, and a frozen plugin no longer freezes the app. Most plugins are unaffected, but a few older ones need changes from their authors.
+
+Update the plugin in the plugin manager first. If there's no update option, get the latest version from where you downloaded it. If it still doesn't work, contact its author and share the [Runtime environment](/en/plugin/runtime) page with them.
+
+On Android, cookies that plugins saved automatically don't carry over, so plugins fetch them again when needed. Anything you entered in user variables is unaffected.
+
 ## Can I change the names of downloaded files?
 
 On desktop, go to **Settings** → **Download** → **File name format** to change how downloaded files are named.

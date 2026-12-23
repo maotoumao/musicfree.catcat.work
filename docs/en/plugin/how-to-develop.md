@@ -66,6 +66,7 @@ module.exports = {
             q: query,
             page,
           },
+          timeout: 10000, // Set a 10-second timeout.
         })
       ).data;
       // TODO: Parse the HTML next.
@@ -73,6 +74,8 @@ module.exports = {
   },
 };
 ```
+
+This example sets a 10-second `timeout`. The default is only 2 seconds (15 seconds on desktop 1.0.2 and earlier). See [Runtime environment](/en/plugin/runtime#network) for details.
 
 Next, parse the HTML and turn it into the `IMusicItem` type that plugins use. The `cheerio` library parses HTML elements quickly with jQuery-like syntax. Based on the DOM structure, the code looks like this:
 
@@ -94,6 +97,7 @@ module.exports = {
                         q: query,
                         page,
                     },
+                    timeout: 10000, // Set a 10-second timeout.
                 })
             ).data;
 

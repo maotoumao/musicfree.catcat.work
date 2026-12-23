@@ -107,7 +107,7 @@ For objects, include a data version and use `JSON.stringify`. Treat unreadable d
 | Requests | 120 seconds per request, 32 MB per response. Up to 64 simultaneous requests in total and 5 per host. |
 | Method result | Up to an estimated 16 MB and 64 levels deep, including up to 1 MB of `ArrayBuffer` and typed array data in total. |
 
-Exceeding the computation limit restarts the runtime. Other plugins sharing it may need to reload. An interrupted plugin stays available. The plugin list shows how many times in a row it has failed, and the count resets after any successful method call.
+Exceeding the computation limit restarts the runtime. Other plugins sharing it may need to reload. An interrupted plugin stays available. The plugin list shows how many times in a row it has failed, and the count resets after any successful method call. Interruptions caused by the 30-second limit on mobile aren't counted.
 
 Waiting for the network counts toward the call's time limit but uses no computation time. During playback, each source or lyrics lookup has a 10-second limit. Searching for an alternative source on mobile has an 8-second limit. User-initiated searches have no additional time limit. Increasing the `axios` timeout won't extend these limits.
 
