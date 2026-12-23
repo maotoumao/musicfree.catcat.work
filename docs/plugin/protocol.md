@@ -308,7 +308,7 @@ module.exports = {
 定义后，插件中可通过 `env.getUserVariables()` 获取用户输入的值。
 
 ::: tip
-`env` 是客户端注入给插件的全局变量。除了 `env.getUserVariables()`，还可以通过 `env.capabilities` 判断客户端支持哪些能力，详见 [宿主能力 (env.capabilities)](#env-capabilities)。
+客户端为插件提供了 `env` 对象。除了 `env.getUserVariables()`，还可以通过 `env.capabilities` 判断客户端支持哪些能力，详见 [宿主能力 (env.capabilities)](#env-capabilities)。
 :::
 
 ::: details 🌰 举个例子：
@@ -914,7 +914,7 @@ module.exports = {
 
 ##### 宿主能力 (env.capabilities) <Since android="1.0.1" desktop="1.0.1" /> {#env-capabilities}
 
-插件可以通过全局变量 `env` 上的 `env.capabilities` 判断宿主（也就是运行插件的客户端）支持哪些能力。支持结构化歌词的客户端中，`env.capabilities.structuredLyric` 为 `true`。
+插件可以通过 `env.capabilities` 判断宿主（也就是运行插件的客户端）支持哪些能力。支持结构化歌词的客户端中，`env.capabilities.structuredLyric` 为 `true`。
 
 ```typescript
 interface PluginEnv {

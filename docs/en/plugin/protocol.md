@@ -308,7 +308,7 @@ This field is an array of objects with the following keys:
 Once defined, call `env.getUserVariables()` in the plugin to get the user-entered values.
 
 ::: tip
-The client injects `env` as a global variable in the plugin. It provides `env.getUserVariables()` for user-entered values and `env.capabilities` for checking which features the client supports. See [Host capabilities (env.capabilities)](#env-capabilities).
+The client supplies an `env` object to the plugin. It provides `env.getUserVariables()` for user-entered values and `env.capabilities` for checking which features the client supports. See [Host capabilities (env.capabilities)](#env-capabilities).
 :::
 
 ::: details 🌰 Example
@@ -914,7 +914,7 @@ The client makes no attempt to repair invalid data. It falls back from timed fra
 
 ##### Host capabilities (env.capabilities) <Since android="1.0.1" desktop="1.0.1" /> {#env-capabilities}
 
-Use `env.capabilities` on the global `env` variable to check which features the host (the client running the plugin) supports. On clients that support structured lyrics, `env.capabilities.structuredLyric` is `true`.
+Use `env.capabilities` to check which features the host (the client running the plugin) supports. On clients that support structured lyrics, `env.capabilities.structuredLyric` is `true`.
 
 ```typescript
 interface PluginEnv {
