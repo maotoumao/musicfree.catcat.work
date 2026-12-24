@@ -15,6 +15,7 @@ export interface Recommendation {
 export function productFor(platform: Platform): Product | null {
   switch (platform.os) {
     case 'android':
+    case 'harmony':
       return 'android';
     case 'windows':
     case 'macos':
@@ -58,6 +59,9 @@ export function recommend(platform: Platform, release: Release | null): Recommen
       const abi: Arch = platform.arch ?? 'arm64';
       return pick(product, [find(files, 'android', abi, 'apk'), find(files, 'android', 'universal', 'apk')]);
     }
+    case 'harmony':
+      // 只能借助兼容工具安装安卓版，按 arm64 推荐；页面另外给出提示
+      return pick(product, [find(files, 'android', 'arm64', 'apk'), find(files, 'android', 'universal', 'apk')]);
     case 'windows':
       return platform.legacy
         ? pick(product, [find(files, 'windows', 'x64', 'legacy-setup'), find(files, 'windows', 'x64', 'legacy-portable')])

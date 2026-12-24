@@ -5,6 +5,8 @@ export const copy = {
   detectedPrefix: '当前设备：',
   platform: {
     android: 'Android',
+    /** 鸿蒙 5 及以上 */
+    harmony: '鸿蒙（HarmonyOS）',
     ios: 'iPhone / iPad',
     /** Windows 10 / 11 */
     windows: 'Windows 10 / 11',
@@ -27,6 +29,8 @@ export const copy = {
     /** 32 位 Windows：只提供 64 位安装包 */
     win32: 'MusicFree 桌面版只支持 64 位 Windows，无法在 32 位 Windows 上运行。',
   },
+  /** 鸿蒙 5 及以上访问时，显示在识别结果下方 */
+  harmonyNote: 'MusicFree 暂无鸿蒙版。鸿蒙 5 及以上需借助兼容工具安装安卓版，可能无法正常运行。',
   productName: {
     android: '安卓版',
     desktop: '桌面版',

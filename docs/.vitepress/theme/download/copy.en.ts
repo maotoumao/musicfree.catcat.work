@@ -5,6 +5,7 @@ export const copyEn: typeof copy = {
   detectedPrefix: 'Your device: ',
   platform: {
     android: 'Android',
+    harmony: 'HarmonyOS',
     ios: 'iPhone / iPad',
     windows: 'Windows 10 / 11',
     windowsLegacy: 'Windows 7 / 8 / 8.1',
@@ -20,6 +21,7 @@ export const copyEn: typeof copy = {
     ios: 'MusicFree is currently unavailable for iOS or iPadOS.',
     win32: 'MusicFree Desktop runs on 64-bit Windows only.',
   },
+  harmonyNote: 'MusicFree has no native HarmonyOS app. On HarmonyOS 5 or later, the Android app requires a compatibility tool and may not run properly.',
   productName: {
     android: 'Android',
     desktop: 'Desktop',

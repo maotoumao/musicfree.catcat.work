@@ -19,6 +19,7 @@ import { loadProduct } from '../docs/.vitepress/theme/download/source.ts';
 const UA = {
   android: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
   harmonyAndroid: 'Mozilla/5.0 (Linux; Android 12; HarmonyOS; NOH-AN00) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0 Mobile Safari/537.36',
+  harmony: 'Mozilla/5.0 (Phone; OpenHarmony 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36  ArkWeb/4.1.6.1 Mobile',
   iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
   ipad: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
   win10: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -68,6 +69,9 @@ function names(r: ReturnType<typeof recommend>) {
 test('detectPlatform 识别各平台', () => {
   assert.deepEqual(detectPlatform(UA.android), { os: 'android', arch: null });
   assert.deepEqual(detectPlatform(UA.harmonyAndroid), { os: 'android', arch: null });
+  assert.deepEqual(detectPlatform(UA.harmony, 5), { os: 'harmony' });
+  // 第三方浏览器可能同时带 Android
+  assert.deepEqual(detectPlatform(UA.harmony.replace('OpenHarmony', 'Android 14; OpenHarmony'), 5), { os: 'harmony' });
   assert.deepEqual(detectPlatform(UA.iphone), { os: 'ios' });
   assert.deepEqual(detectPlatform(UA.ipad, 5), { os: 'ios' });
   assert.deepEqual(detectPlatform(UA.win10), { os: 'windows', legacy: false, bits32: false });
@@ -102,6 +106,9 @@ test('detectPlatform：Chromium 精简 UA 下以高熵信息为准', () => {
 
 test('recommend 按设备挑主按钮与备选', () => {
   assert.deepEqual(names(recommend(detectPlatform(UA.android), ANDROID)), {
+    primary: 'MusicFree-v1.0.0-arm64-v8a.apk', alternatives: ['MusicFree-v1.0.0-universal.apk'], unsupported: null,
+  });
+  assert.deepEqual(names(recommend(detectPlatform(UA.harmony), ANDROID)), {
     primary: 'MusicFree-v1.0.0-arm64-v8a.apk', alternatives: ['MusicFree-v1.0.0-universal.apk'], unsupported: null,
   });
   assert.deepEqual(names(recommend(detectPlatform(UA.win10), DESKTOP)), {

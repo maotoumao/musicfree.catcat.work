@@ -6,6 +6,8 @@ export type CpuArch = 'arm64' | 'armv7' | 'x64' | 'x86';
 export type Platform =
   /** arch 为 null 表示判断不出 ABI */
   | { os: 'android'; arch: CpuArch | null }
+  /** 鸿蒙 5 及以上，不直接支持安卓应用；4 及以下的 UA 带 Android，算 android */
+  | { os: 'harmony' }
   | { os: 'ios' }
   /** legacy：Windows 7 / 8 / 8.1；bits32：32 位系统，无可用安装包 */
   | { os: 'windows'; legacy: boolean; bits32: boolean }
@@ -54,6 +56,10 @@ function macArch(hints: UaHints | undefined): 'arm64' | 'x64' | null {
  * Chromium 精简 UA 后一律报 "Windows NT 10.0; Win64; x64"，所以有高熵信息时以 platformVersion / bitness 为准。
  */
 export function detectPlatform(ua: string, maxTouchPoints = 0, hints?: UaHints): Platform {
+  // 鸿蒙 5 及以上的 UA 形如 "(Phone; OpenHarmony 5.0)"。要先于 Android 判断：有的第三方浏览器会同时带上 Android
+  if (/OpenHarmony/i.test(ua)) {
+    return { os: 'harmony' };
+  }
   if (/Android/i.test(ua)) {
     return { os: 'android', arch: archFromHints(hints) };
   }
