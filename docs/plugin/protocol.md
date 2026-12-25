@@ -169,9 +169,9 @@ module.exports = {
 
 ### 匹配的安卓版 APP 版本号 (appVersion) <Badge type="danger" text="已废弃" /> <Badge type="tip" text="可选" />
 
-建议忽略此字段。兼容 app 版本号，默认值：`">0.0.0"`，即所有版本都可以使用。同样需要遵循 semver 格式。
+不需要填写此字段，新版本的安卓版和桌面版都会忽略它。
 
-如果当前安卓版 app 的版本不满足此处声明的版本号约束，则无法安装此插件（可以在设置中打开【忽略插件的应用版本要求】跳过这项检查）。桌面版会忽略此字段。
+1.0.2 及更早的安卓版会检查此字段。如果填写的版本范围不包含当前 app 的版本，插件可能无法安装或使用。
 
 ::: details 🌰 举个例子：
 
@@ -193,10 +193,9 @@ module.exports = {
 ::: tip
 如果存在此字段，软件内插件页就会出现 **更新插件** 按钮。
 
-点击【更新插件】按钮后，会获取 `srcUrl` 字段指向的文件，并取其 `version` 字段与已安装的插件版本做对比：
+点击【更新插件】按钮后，会获取 `srcUrl` 字段指向的文件，并取其 `version` 字段与已安装的插件版本做对比。如果远程插件的内容有变化，且版本 `>=` 本地插件的版本，则会用远程的插件覆盖本地插件。自动更新的规则相同。
 
-- 安卓版：如果远程插件的内容有变化，且版本 `>=` 本地插件的版本，则会下载远程的插件，并自动覆盖本地插件；
-- 桌面版：只有远程插件的版本 `>` 本地插件的版本时才会更新，因此每次发布新版本时记得提高版本号。
+1.0.2 及更早的桌面版只有远程插件的版本 `>` 本地插件的版本时才会更新，因此每次发布新版本时记得提高版本号。
 
 另外，安卓版通过链接安装插件时，会优先把安装用的链接作为插件的更新地址。
 :::
@@ -308,7 +307,7 @@ module.exports = {
 定义后，插件中可通过 `env.getUserVariables()` 获取用户输入的值。
 
 ::: tip
-`env` 是客户端注入给插件的全局变量。除了 `env.getUserVariables()`，还可以通过 `env.capabilities` 判断客户端支持哪些能力，详见 [宿主能力 (env.capabilities)](#env-capabilities)。
+客户端为插件提供了 `env` 对象。除了 `env.getUserVariables()`，还可以通过 `env.capabilities` 判断客户端支持哪些能力，详见 [宿主能力 (env.capabilities)](#env-capabilities)。
 :::
 
 ::: details 🌰 举个例子：
@@ -378,9 +377,9 @@ module.exports = {
 
 - 如果此字段中写的是 `"sheet"`，搜索歌单时传入的 `type` 是 `"sheet"`；
 - 如果此字段中写的是 `"playlist"`，搜索歌单时传入的 `type` 是 `"playlist"`；
-- 如果不填此字段，安卓版会传入 `"playlist"`，桌面版会传入 `"sheet"`。
+- 如果不填此字段，会先传入 `"playlist"`。没有搜到歌单或报错时，再传入 `"sheet"` 试一次，并在本次运行期间记住有效的写法。
 
-因此建议填写此字段。
+1.0.2 及更早的桌面版在不填此字段时只传入 `"sheet"`，因此建议填写此字段。
 :::
 
 ::: details 🌰 举个例子：
@@ -914,7 +913,7 @@ module.exports = {
 
 ##### 宿主能力 (env.capabilities) <Since android="1.0.1" desktop="1.0.1" /> {#env-capabilities}
 
-插件可以通过全局变量 `env` 上的 `env.capabilities` 判断宿主（也就是运行插件的客户端）支持哪些能力。支持结构化歌词的客户端中，`env.capabilities.structuredLyric` 为 `true`。
+插件可以通过 `env.capabilities` 判断宿主（也就是运行插件的客户端）支持哪些能力。支持结构化歌词的客户端中，`env.capabilities.structuredLyric` 为 `true`。
 
 ```typescript
 interface PluginEnv {
@@ -1560,7 +1559,9 @@ type getRecommendPlaylistsByTag = (
 | `page` | `number` | 页码，从 `1` 开始 |
 
 :::warning
-需要注意，桌面版会有一个默认 `tag`，这个 `tag` 的 id 为空字符串，通常用来返回默认的推荐歌单；安卓版默认选中 `getRecommendPlaylistTags` 返回的第一个 `tag`。
+需要注意，第一个分类固定为【默认】，打开推荐歌单时会先用 `{ id: "", title: "" }` 作为 `tag` 调用此方法。请处理 `id` 为空字符串的情况，通常返回默认的推荐歌单。
+
+1.0.2 及更早的安卓版默认选中 `getRecommendPlaylistTags` 返回的第一个 `tag`。
 :::
 
 - 返回值

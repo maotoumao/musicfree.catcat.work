@@ -75,11 +75,9 @@ module.exports = {
 };
 ```
 
-See [this article](https://mp.weixin.qq.com/s/pjyOjTDrV85ImRQ6EWbgAg) for implementation details. The desktop and Android versions work slightly differently, but follow the same principles.
+#### Where plugin files are stored
 
-#### How plugins are loaded
-
-MusicFree plugins are JavaScript files that follow a specific format and exist independently of the app. **At startup, MusicFree looks for JavaScript files in a specific folder and loads them.**
+MusicFree saves installed plugins as local JavaScript files.
 
 On mobile, for example, the app stores plugins at `Android/data/{packageName}/files/plugins`.
 
@@ -97,7 +95,7 @@ The fields in `module.exports` correspond to fields used by the app. For example
 Plugin loading is tied closely to this implementation. Unless an app based on MusicFree makes significant changes, it's likely to store plugins as **local files** at `Android/data/{packageName}/files/plugins`, where MusicFree can also load them.
 
 :::tip Summary
-Installed plugins are copied to a fixed path. On Android it's `Android/data/fun.upup.musicfree/files/plugins`. On Windows it's `C:\Users\{userName}\AppData\Roaming\MusicFree\musicfree-plugins`. Each time the app starts, it scans that path and loads the plugins.
+Installed plugins are copied to a fixed path. On Android it's `Android/data/fun.upup.musicfree/files/plugins`. On Windows it's `C:\Users\{userName}\AppData\Roaming\MusicFree\musicfree-plugins`.
 :::
 
 #### How plugins are installed
@@ -113,24 +111,14 @@ If those checks pass, MusicFree installs the plugin by writing a `js` file to th
 
 ## Lifecycle
 
-Loading a plugin runs its function body and uses the module export (`module.exports`) as the plugin instance. Desktop loads all plugins at startup. Android loads each plugin the first time it's used.
+When MusicFree loads a plugin, it runs the top-level code and reads plugin information and methods from `module.exports`. At startup, the desktop app can use cached information for unchanged plugins without running their code.
 
-Plugin instances and their data **persist** throughout the app's lifecycle until the app or plugin is uninstalled.
+Plugins run in a [JavaScript runtime](/en/plugin/runtime) separate from the app. MusicFree may recreate plugin instances. Use [plugin storage](/en/plugin/runtime#storage) for data you need to keep.
 
-## Plugin performance
+In version 1.0.2 and earlier, Android plugins shared the app's JavaScript environment and desktop loaded all plugins at startup.
 
-On Android, plugins and the app's JavaScript run in the same context. In theory, this performs **the same as** hard-coding music sources in the app.
-
-On desktop, plugins run in an isolated sandbox (a Node.js `vm` context) in the main process. Return values must be serializable because the app serializes them before passing them to the UI.
-
-::: danger
-Plugins can make arbitrary network requests. On Android, they can even contain code that interferes with the app itself. Be careful about where you get your plugins.
-:::
-
-::: details Why was it designed this way?
-This design has security weaknesses, but eliminating extra serialization and deserialization makes it slightly faster. The original goal was technical exploration, with little consideration for security.
-
-Because plugins are written in JavaScript, a quick look at their contents can give you a rough idea of their safety. For now, the design stays as it is and may improve over time if needed.
+::: warning
+Plugins can make network requests. Only install plugins from sources you trust.
 :::
 
 ## Develop a plugin
@@ -150,7 +138,7 @@ You can also adapt the [example plugins](https://github.com/maotoumao/MusicFreeP
 
 ## Debug a plugin
 
-A plugin is a `CommonJS module` that exports a specific data structure. To debug it, call the relevant function in Node.js and check that it returns what you expect.
+You can call plugin methods in Node.js to check their return values. Test networking and storage in the app.
 
 When debugging in Node.js, install any built-in npm packages the plugin uses, such as `axios`. If the plugin uses `env` (for example, `env.getUserVariables()`), mock a global `env` before importing the plugin:
 

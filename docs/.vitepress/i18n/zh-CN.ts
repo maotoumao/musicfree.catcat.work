@@ -75,6 +75,7 @@ export const zhCN = {
         { text: '插件协议', link: '/plugin/protocol' },
         { text: '举个栗子', link: '/plugin/how-to-develop' },
         { text: '🔥用 AI 开发 MusicFree 插件', link: '/plugin/how-to-develop-with-ai' },
+        { text: '运行环境', link: '/plugin/runtime' },
         { text: '内置的 npm 包', link: '/plugin/internal-pkgs' },
         { text: '注意事项', link: '/plugin/caution' },
       ],

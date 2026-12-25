@@ -66,6 +66,7 @@ module.exports = {
             q: query,
             page,
           },
+          timeout: 10000, // 请求超时设为 10 秒
         })
       ).data;
       // TODO: 接下来解析html
@@ -73,6 +74,8 @@ module.exports = {
   },
 };
 ```
+
+这里用 `timeout` 把请求超时设为 10 秒。不设置的话默认只有 2 秒（桌面版 1.0.2 及更早版本是 15 秒），见 [运行环境](/plugin/runtime#network)。
 
 接下来我们需要解析 `html` 文件，并把它转化为插件可以识别的 `IMusicItem` 类型。解析 `html` 可以使用 `cheerio` 库，它可以用类似 jquery 的语法快速解析 html 元素。根据 `dom` 结构，我们写出如下代码：
 
@@ -94,6 +97,7 @@ module.exports = {
                         q: query,
                         page,
                     },
+                    timeout: 10000, // 请求超时设为 10 秒
                 })
             ).data;
 

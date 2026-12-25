@@ -74,6 +74,7 @@ export const en = {
         { text: 'Plugin Protocol', link: '/en/plugin/protocol' },
         { text: 'An Example', link: '/en/plugin/how-to-develop' },
         { text: '🔥Develop MusicFree Plugins with AI', link: '/en/plugin/how-to-develop-with-ai' },
+        { text: 'Plugin Runtime', link: '/en/plugin/runtime' },
         { text: 'Built-in npm Packages', link: '/en/plugin/internal-pkgs' },
         { text: 'Caveats', link: '/en/plugin/caution' },
       ],

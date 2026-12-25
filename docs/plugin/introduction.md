@@ -75,11 +75,9 @@ module.exports = {
 };
 ```
 
-关于插件在代码中的实现细节可以 [参考这里](https://mp.weixin.qq.com/s/pjyOjTDrV85ImRQ6EWbgAg)。桌面版的实现机制和安卓版略有差异，但基本原理相同。
+#### 插件文件存在哪里
 
-#### 插件加载的原理
-
-之前说过，MusicFree 的插件其实是满足某种规范的 js 文件，它独立于软件存在，**软件启动的时候会去特定的文件夹下搜索 js 文件，并加载到程序中。**
+MusicFree 会把安装的插件保存为本地 JavaScript 文件。
 
 以手机版为例，程序中存储插件的路径是 `Android/data/{包名}/files/plugins`。
 
@@ -97,7 +95,7 @@ MusicFree 的包名是 `fun.upup.musicfree`，所以你可以尝试打开一下�
 插件的加载逻辑做的比较重，因此对于基于 MusicFree 开发的软件，如果不做大的改动，插件大概率也会以**本地文件**的形式存储在 `Android/data/{包名}/files/plugins` 路径下，并且也可以被 MusicFree 加载。
 
 :::tip 总结
-已安装的插件实际上是被拷贝到了固定路径，安卓是 `Android/data/fun.upup.musicfree/files/plugins`；桌面端（Windows）是 `C:\Users\{userName}\AppData\Roaming\MusicFree\musicfree-plugins`。每次启动应用时，都会从对应路径下扫描并加载插件。
+已安装的插件实际上是被拷贝到了固定路径，安卓是 `Android/data/fun.upup.musicfree/files/plugins`；桌面端（Windows）是 `C:\Users\{userName}\AppData\Roaming\MusicFree\musicfree-plugins`。
 :::
 
 #### 插件安装的原理
@@ -113,24 +111,14 @@ MusicFree 的包名是 `fun.upup.musicfree`，所以你可以尝试打开一下�
 
 ## 生命周期
 
-插件在被加载时，会自动执行插件函数的函数体，并将插件的模块导出（module.exports）作为插件的实例。桌面版会在软件启动时加载所有插件；安卓版则是在第一次用到某个插件时才加载它。
+加载插件时，MusicFree 会执行文件顶层的代码，并从 `module.exports` 读取插件信息和方法。桌面端启动时可以直接读取未变更插件的缓存信息，插件代码不一定会执行。
 
-插件实例和插件中的数据会在软件的生命周期内**持续存在**，直至软件或者插件被卸载。
+插件在独立于 App 的[运行环境](/plugin/runtime)中执行。实例可能重建，需要保留的数据请用[插件存储](/plugin/runtime#storage)。
 
-## 插件的性能
+1.0.2 及更早版本中，安卓版插件与 App 共用 JavaScript 环境，桌面版会在启动时加载所有插件。
 
-在安卓版上，插件执行的上下文和软件内 Javascript 代码执行的上下文相同，因此性能方面理论上和软件内直接写死源 **无差别**。
-
-在桌面版上，插件运行在主进程中一个独立的沙箱（Node.js 的 `vm` 上下文）里，插件方法的返回值会经过一次序列化再传给界面，因此返回值需要是可以被序列化的数据。
-
-::: danger
-插件可以发起任意网络请求；在安卓版上，插件内甚至有可能会有些破坏软件本体执行的逻辑，因此插件的使用者需要谨慎识别插件的来源。
-:::
-
-::: details 为什么要这样设计？
-尽管在安全性上有弱点，但是这样做没有额外的序列化和反序列化步骤，性能会好一点点；同时设计之初以技术探索为主，没有太多安全性上的考虑。
-
-再者，插件是用 javascript 编写，简单看一下插件内容也能大概判断插件的安全性，因此暂时保持这样的设计，后续如果有需求再逐渐完善。
+::: warning
+插件可以发起网络请求，请只安装来源可信的插件。
 :::
 
 ## 如何开发插件
@@ -150,7 +138,7 @@ npm run build
 
 ## 如何调试插件
 
-前面说过，插件本质上是一个导出特定数据结构的 `Common JS 模块`。如果需要调试插件，你只需要在 node.js 环境下调用对应的函数，判断函数的返回值是否符合预期即可。
+可以在 Node.js 中调用插件方法，检查返回值。网络请求和存储行为请在 App 中验证。
 
 需要注意，在 node.js 中调试时，插件中用到的内置 npm 包（如 `axios`）需要自己安装；如果插件中用到了 `env`（如 `env.getUserVariables()`），需要在引入插件之前先模拟一个全局的 `env`：
 
