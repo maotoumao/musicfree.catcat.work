@@ -133,6 +133,8 @@ function platformText(p: Platform): string {
   switch (p.os) {
     case 'android':
       return copy.value.platform.android;
+    case 'harmony':
+      return copy.value.platform.harmony;
     case 'ios':
       return copy.value.platform.ios;
     case 'windows':
@@ -186,6 +188,7 @@ async function copySha(f: ReleaseFile) {
   <div class="dl">
     <section class="dl-hero">
       <p v-if="platformText(platform)" class="dl-detected">{{ copy.detectedPrefix }}{{ platformText(platform) }}</p>
+      <p v-if="platform.os === 'harmony'" class="dl-warn">{{ copy.harmonyNote }}</p>
 
       <template v-if="suggestion?.unsupported === 'ios'">
         <p class="dl-warn">{{ copy.unsupported.ios }}</p>
